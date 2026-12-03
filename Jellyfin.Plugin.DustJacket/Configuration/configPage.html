@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Dust Jacket</title>
+</head>
+<body>
+<div id="DustJacketConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2>Dust Jacket</h2>
+            <style>
+                #DustJacketStats { margin-bottom: 2.5em; }
+                #DustJacketStats .dj-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .75em; }
+                #DustJacketStats .dj-tile { border: 1px solid rgba(128, 128, 128, .35); border-radius: .5em; padding: .75em 1em; }
+                #DustJacketStats .dj-number { display: block; font-size: 2em; font-weight: 600; line-height: 1.2; }
+                #DustJacketStats .dj-label { opacity: .75; }
+                #DustJacketStats .dj-meter { height: .6em; border-radius: .3em; background: rgba(128, 128, 128, .3); overflow: hidden; margin: 1em 0 .4em; }
+                #DustJacketStats .dj-meter > div { height: 100%; border-radius: .3em; background: #00a4dc; }
+                #DustJacketStats .dj-note { opacity: .75; margin: .4em 0; }
+                #DustJacketStats .dj-scroll { overflow-x: auto; }
+                #DustJacketStats table { border-collapse: collapse; width: 100%; }
+                #DustJacketStats th, #DustJacketStats td { padding: .4em .5em; border-bottom: 1px solid rgba(128, 128, 128, .25); text-align: right; }
+                #DustJacketStats th:first-child, #DustJacketStats td:first-child { text-align: left; padding-left: 0; }
+                #DustJacketStats details { margin: .4em 0; }
+                #DustJacketStats summary { cursor: pointer; padding: .25em 0; }
+                #DustJacketStats ul { margin: .25em 0 .75em; padding-left: 1.5em; overflow-wrap: anywhere; }
+            </style>
+            <section id="DustJacketStats" aria-labelledby="DustJacketStatsHeading">
+                <h3 id="DustJacketStatsHeading">Statistics</h3>
+                <p class="dj-status" role="status"></p>
+                <div class="dj-report"></div>
+                <button is="emby-button" type="button" class="raised emby-button dj-update"><span>Update figures</span></button>
+            </section>
+            <h3>Settings</h3>
+            <p>Looks audiobooks up by their Audible ASIN through Audnexus and adds series, book number, narrators, summary, year, genres,
+                publisher, rating and cover. The ASIN is read from the book's own id, a metadata.json file, or text such as [B0XXXXXXXX]
+                in its title, album, file name or folder name. Changes apply to the next lookup, with no restart.</p>
+            <p><strong>Check it is on for each audiobook library:</strong> Dashboard, Libraries, open the library's menu, Manage library, and tick Dust Jacket
+                under both Metadata downloaders and Image fetchers for audiobooks (Jellyfin may label those lists TypeOptionPluralAudioBook). Then refresh the library's metadata.</p>
+            <form id="DustJacketForm">
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="AudnexusBaseUrl">Audnexus address</label>
+                    <input id="AudnexusBaseUrl" name="AudnexusBaseUrl" type="text" is="emby-input" />
+                    <div class="fieldDescription">The public service is https://api.audnex.us. Change it to use a self-hosted Audnexus.</div>
+                </div>
+                <div class="selectContainer">
+                    <label class="selectLabel" for="Region">Audible region (the store you buy from)</label>
+                    <select is="emby-select" id="Region" name="Region" class="emby-select-withcolor emby-select">
+                        <option value="au">Australia</option>
+                        <option value="us">United States</option>
+                        <option value="uk">United Kingdom</option>
+                        <option value="ca">Canada</option>
+                        <option value="de">Germany</option>
+                        <option value="fr">France</option>
+                        <option value="es">Spain</option>
+                        <option value="it">Italy</option>
+                        <option value="jp">Japan</option>
+                        <option value="in">India</option>
+                    </select>
+                </div>
+                <div class="selectContainer">
+                    <label class="selectLabel" for="OverwritePolicy">When a book already has a value</label>
+                    <select is="emby-select" id="OverwritePolicy" name="OverwritePolicy" class="emby-select-withcolor emby-select">
+                        <option value="FillEmptyOnly">Keep it and only fill what is empty (recommended)</option>
+                        <option value="Replace">Replace it with the value from the source (on "Replace all metadata")</option>
+                    </select>
+                    <div class="fieldDescription">An ordinary refresh in Jellyfin only fills empty fields, whichever you choose. Replace takes effect when you refresh with
+                        "Replace all metadata", and then also overwrites values you typed yourself. Fields you lock in Jellyfin are always kept. A whole book locked in Jellyfin is never touched.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="UseAudible" name="UseAudible" type="checkbox" is="emby-checkbox" />
+                        <span>Use Audible's catalogue (on by default, read the note)</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Finds books that have no ASIN by title and author, only when exactly one edition fits, and fills in whatever the other sources leave empty. It sends the ASIN, or a book's title and author, to Audible.
+                        This is not an official public service: Audible's License Agreement excludes collecting product listings and descriptions and using robots or data-gathering tools. Untick this if you do not accept that.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="UseSidecarFiles" name="UseSidecarFiles" type="checkbox" is="emby-checkbox" />
+                        <span>Use metadata.json files next to books</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">The file Audiobookshelf can save in each book's folder. Its values are used first, Audnexus fills the gaps, and it works with no internet.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="CreateSeriesCollections" name="CreateSeriesCollections" type="checkbox" is="emby-checkbox" />
+                        <span>Keep one collection per series</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Created after each library scan, with the books in series order. Only collections made by this plugin are ever changed.</div>
+                </div>
+                <br />
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>Save</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '45f5cbd2-66a2-483a-82e1-3d017459e2da';
+            var page = document.querySelector('#DustJacketConfigPage');
+            var stats = page.querySelector('#DustJacketStats');
+            var detailNames = {
+                Series: 'Series', Narrator: 'Narrator', Summary: 'Summary', Cover: 'Cover', AudibleId: 'Audible id',
+                Year: 'Year', Genres: 'Genres', Publisher: 'Publisher', Rating: 'Rating'
+            };
+            var sourceNames = {
+                YourFiles: 'Your files', Audnexus: 'Audnexus', Audible: 'Audible', AudibleSearch: 'Audible search (id found by title and author)'
+            };
+
+            // Book names come from the library, so everything is added as text and never as markup.
+            function element(tag, text, className) {
+                var node = document.createElement(tag);
+                if (text !== undefined) { node.textContent = text; }
+                if (className) { node.className = className; }
+                return node;
+            }
+
+            function number(value) { return Number(value).toLocaleString(); }
+
+            function table(headings, rows) {
+                var wrap = element('div', undefined, 'dj-scroll');
+                var grid = element('table');
+                var head = grid.createTHead().insertRow();
+                headings.forEach(function (heading) {
+                    var cell = element('th', heading);
+                    cell.scope = 'col';
+                    head.appendChild(cell);
+                });
+                var body = grid.createTBody();
+                rows.forEach(function (row) {
+                    var line = body.insertRow();
+                    row.forEach(function (value) { line.appendChild(element('td', value)); });
+                });
+                wrap.appendChild(grid);
+                return wrap;
+            }
+
+            // The links are made when a list is first opened, which keeps the page quick with a large library.
+            function bookList(title, books) {
+                var details = element('details');
+                details.appendChild(element('summary', title + ' (' + number(books.length) + ')'));
+                details.addEventListener('toggle', function () {
+                    if (!details.open || details.querySelector('ul')) { return; }
+                    var list = element('ul');
+                    books.forEach(function (book) {
+                        var link = element('a', book.Name || '(no title)', 'button-link');
+                        link.href = '#/details?id=' + encodeURIComponent(String(book.Id).replace(/-/g, '')) + '&serverId=' + encodeURIComponent(ApiClient.serverId());
+                        var item = element('li');
+                        item.appendChild(link);
+                        list.appendChild(item);
+                    });
+                    details.appendChild(list);
+                });
+                return details;
+            }
+
+            function draw(report, box) {
+                var tiles = element('div', undefined, 'dj-tiles');
+                [
+                    ['Audiobooks', report.Total], ['Complete', report.Complete], ['Missing something', report.Incomplete],
+                    ['Filled in by Dust Jacket', report.Filled]
+                ].forEach(function (tile) {
+                    var node = element('div', undefined, 'dj-tile');
+                    node.appendChild(element('span', number(tile[1]), 'dj-number'));
+                    node.appendChild(element('span', tile[0], 'dj-label'));
+                    tiles.appendChild(node);
+                });
+                box.appendChild(tiles);
+
+                var share = Math.floor(100 * report.Complete / report.Total);
+                var meter = element('div', undefined, 'dj-meter');
+                meter.setAttribute('aria-hidden', 'true');
+                var fill = element('div');
+                fill.style.width = share + '%';
+                meter.appendChild(fill);
+                box.appendChild(meter);
+                box.appendChild(element('p', share + '% complete. Complete means a narrator, summary, cover and Audible id, plus the book number if the book is in a series.', 'dj-note'));
+
+                box.appendChild(element('h4', "Where Dust Jacket's values came from"));
+                box.appendChild(table(['Source', 'Books', 'Details'], report.Sources.map(function (row) {
+                    return [sourceNames[row.Source] || row.Source, number(row.Books), number(row.Details)];
+                })));
+                box.appendChild(element('p', 'A book can count under more than one source. Only values that Dust Jacket added or changed, and the book still holds, are counted. Changes made before this version was installed are not known. A cover picture already stored next to a book is used first, so it is not counted.', 'dj-note'));
+
+                box.appendChild(element('h4', 'By detail'));
+                box.appendChild(table(['Detail', 'Books with it', 'Added', 'Updated', 'Missing'], report.Details.map(function (row) {
+                    var series = row.Detail === 'Series';
+                    return [series ? 'Series (missing: number)' : detailNames[row.Detail] || row.Detail,
+                        number(row.Have), number(row.Added), number(row.Updated), number(row.Missing)];
+                })));
+                box.appendChild(element('p', number(report.NotInSeries) + (report.NotInSeries === 1 ? ' book is' : ' books are') + ' not in a series. That does not count as missing.', 'dj-note'));
+
+                if (report.IncompleteBooks.length) {
+                    box.appendChild(element('h4', 'What is missing'));
+                    box.appendChild(bookList('All books missing something', report.IncompleteBooks));
+                }
+
+                var gaps = report.Details.filter(function (row) { return row.MissingBooks.length; });
+                if (gaps.length && !report.IncompleteBooks.length) { box.appendChild(element('h4', 'What is missing')); }
+                gaps.forEach(function (row) {
+                    var title = row.Detail === 'Series' ? 'In a series without a number' : 'Without ' + (detailNames[row.Detail] || row.Detail).toLowerCase().replace('audible', 'Audible');
+                    box.appendChild(bookList(title, row.MissingBooks));
+                });
+            }
+
+            var request = 0;
+
+            function loadStatistics() {
+                var mine = ++request;
+                var status = stats.querySelector('.dj-status');
+                var box = stats.querySelector('.dj-report');
+                status.textContent = 'Counting your audiobooks...';
+                ApiClient.getJSON(ApiClient.getUrl('DustJacket/Statistics')).then(function (report) {
+                    if (mine !== request) { return; }
+                    box.textContent = '';
+                    status.textContent = report.Total ? '' : 'No audiobooks yet. Add an audiobook library and scan it.';
+                    if (report.Total) { draw(report, box); }
+                }).catch(function (error) {
+                    if (mine !== request) { return; }
+                    console.error('Dust Jacket statistics', error);
+                    box.textContent = '';
+                    status.textContent = 'The statistics could not be loaded. Try "Update figures", and check the server log if it keeps failing.';
+                });
+            }
+
+            stats.querySelector('.dj-update').addEventListener('click', loadStatistics);
+
+            page.addEventListener('pageshow', function () {
+                loadStatistics();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    page.querySelector('#AudnexusBaseUrl').value = config.AudnexusBaseUrl || '';
+                    page.querySelector('#Region').value = config.Region || 'au';
+                    page.querySelector('#OverwritePolicy').value = config.OverwritePolicy || 'FillEmptyOnly';
+                    page.querySelector('#CreateSeriesCollections').checked = config.CreateSeriesCollections !== false;
+                    page.querySelector('#UseSidecarFiles').checked = config.UseSidecarFiles !== false;
+                    page.querySelector('#UseAudible').checked = config.UseAudible !== false;
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#DustJacketForm').addEventListener('submit', function (event) {
+                event.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    config.AudnexusBaseUrl = page.querySelector('#AudnexusBaseUrl').value.trim();
+                    config.Region = page.querySelector('#Region').value;
+                    config.OverwritePolicy = page.querySelector('#OverwritePolicy').value;
+                    config.CreateSeriesCollections = page.querySelector('#CreateSeriesCollections').checked;
+                    config.UseSidecarFiles = page.querySelector('#UseSidecarFiles').checked;
+                    config.UseAudible = page.querySelector('#UseAudible').checked;
+                    ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

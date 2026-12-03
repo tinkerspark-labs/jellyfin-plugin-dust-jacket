@@ -1,0 +1,12 @@
+{
+  "asin": "B0TESTBBBB",
+  "authors": [{ "asin": "B0TESTAUT2", "name": "Test Author Two" }],
+  "description": "A standalone description.",
+  "genres": [],
+  "image": "https://example.invalid/cover2.jpg",
+  "language": "english",
+  "narrators": [{ "name": "Test Narrator One" }],
+  "region": "us",
+  "releaseDate": "2010-01-02T00:00:00.000Z",
+  "title": "Standalone Tale"
+}

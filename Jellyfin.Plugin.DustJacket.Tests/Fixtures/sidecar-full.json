@@ -1,0 +1,19 @@
+{
+  "tags": ["favourite"],
+  "chapters": [{ "id": 0, "start": 0, "end": 10, "title": "One" }],
+  "title": "Test Saga Three",
+  "subtitle": null,
+  "authors": ["Sidecar Author"],
+  "narrators": ["Sidecar Narrator", "  "],
+  "series": ["Test Saga #3", "Test Collection #1"],
+  "genres": ["Sidecar Genre"],
+  "publishedYear": "2004",
+  "publishedDate": null,
+  "publisher": "Sidecar Publisher",
+  "description": "A description from the file.",
+  "isbn": "1111111111",
+  "asin": "B0TESTSIDE",
+  "language": "English",
+  "explicit": false,
+  "abridged": false
+}

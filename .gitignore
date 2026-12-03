@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+test-server/
+dist/
+try-server*/
+.public-*.json

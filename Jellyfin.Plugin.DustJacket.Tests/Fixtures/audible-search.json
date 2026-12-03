@@ -1,0 +1,19 @@
+{
+  "products": [
+    {
+      "asin": "B0TESTLONG",
+      "title": "Searchable Tale",
+      "authors": [{ "name": "Search Author" }],
+      "narrators": [{ "name": "Long Reader" }],
+      "runtime_length_min": 600
+    },
+    {
+      "asin": "B0TESTSHRT",
+      "title": "Searchable Tale",
+      "authors": [{ "name": "Search Author" }],
+      "narrators": [{ "name": "Short Reader" }],
+      "runtime_length_min": 1
+    }
+  ],
+  "total_results": 2
+}

@@ -1,0 +1,13 @@
+{
+  "asin": "B0TESTHALF",
+  "authors": [{ "asin": "B0TESTAUT1", "name": "Test Author One" }],
+  "description": "A short novella set between book three and book four.",
+  "genres": [{ "asin": "00000000001", "name": "Fantasy", "type": "genre" }],
+  "image": "https://example.invalid/cover-half.jpg",
+  "language": "english",
+  "narrators": [{ "name": "Test Narrator One" }],
+  "region": "us",
+  "releaseDate": "2003-03-03T00:00:00.000Z",
+  "seriesPrimary": { "asin": "B0TESTSER1", "name": "Test Saga", "position": "3.5" },
+  "title": "Test Saga, Book 3.5"
+}

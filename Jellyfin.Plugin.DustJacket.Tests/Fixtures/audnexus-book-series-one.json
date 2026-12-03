@@ -1,0 +1,54 @@
+{
+  "asin": "B0TESTONE1",
+  "authors": [
+    {
+      "asin": "B0TESTAUT1",
+      "name": "Test Author One"
+    }
+  ],
+  "copyright": 2001,
+  "description": "A short plain description.",
+  "formatType": "unabridged",
+  "genres": [
+    {
+      "asin": "00000000001",
+      "name": "Fantasy",
+      "type": "genre"
+    },
+    {
+      "asin": "00000000002",
+      "name": "Test Tag",
+      "type": "tag"
+    }
+  ],
+  "image": "https://example.invalid/cover.jpg",
+  "isAdult": false,
+  "isbn": "0000000000",
+  "language": "english",
+  "literatureType": "fiction",
+  "narrators": [
+    {
+      "name": "Test Narrator One"
+    },
+    {
+      "name": "Test Narrator Two"
+    }
+  ],
+  "publisherName": "Test Publisher",
+  "rating": "4.5",
+  "region": "us",
+  "releaseDate": "2001-05-04T00:00:00.000Z",
+  "runtimeLengthMin": 600,
+  "seriesPrimary": {
+    "asin": "B0TESTSER1",
+    "name": "Test Saga",
+    "position": "1"
+  },
+  "seriesSecondary": {
+    "asin": "B0TESTSER2",
+    "name": "Test Collection",
+    "position": "1"
+  },
+  "summary": "<p>A short <b>HTML</b> summary.</p>",
+  "title": "Test Saga, Book 1"
+}
