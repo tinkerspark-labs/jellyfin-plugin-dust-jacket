@@ -1,0 +1,66 @@
+name: Release
+
+# Runs only when a version tag (v0.1.0.0 and so on) is pushed. It builds the plugin from this repository's own files, checks the result for
+# things that do not belong in a release, and attaches the plugin zip and the install list (manifest.json) to a GitHub release.
+# A plugin built anywhere else must never be uploaded.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # to create the release and attach the files
+  actions: read     # to look up whether the build passed for this commit
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The tag must name the project version, sit on main, and have a passing build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<AssemblyVersion>\(.*\)</AssemblyVersion>.*:\1:p' Jellyfin.Plugin.DustJacket/Jellyfin.Plugin.DustJacket.csproj)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match the project version $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The tagged commit is not on main."
+            exit 1
+          fi
+          passed=$(gh run list --workflow build.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$passed" -lt 1 ]; then
+            echo "The build did not pass for commit $GITHUB_SHA. Push the tag after the build is green."
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Unit tests
+        run: dotnet test Jellyfin.Plugin.DustJacket.Tests -c Release
+
+      - name: Tests of the packaging script
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
+      - name: The install list of the previous release, if there is one
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download --pattern manifest.json --dir previous || echo "No previous release."
+
+      - name: Build and package
+        run: python3 .github/scripts/package_release.py --out dist --repository "$GITHUB_REPOSITORY" --previous-manifest previous/manifest.json
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" dist/dust-jacket_*.zip dist/manifest.json \
+            --verify-tag --title "Dust Jacket ${GITHUB_REF_NAME#v}" --notes-file dist/notes.md

@@ -76,7 +76,7 @@ they are known.
 **From the plugin repository (available from the first release):**
 
 1. In Jellyfin's Dashboard open **Plugins**, **Manage Repositories**, **New Repository**, and add
-   `https://raw.githubusercontent.com/tinkerspark-labs/jellyfin-plugin-dust-jacket/main/manifest.json`
+   `https://github.com/tinkerspark-labs/jellyfin-plugin-dust-jacket/releases/latest/download/manifest.json`
 2. Go back to **Plugins**, install **Dust Jacket**, and restart Jellyfin.
 
 **From source (works today):** build it with the .NET 10 SDK, then copy
