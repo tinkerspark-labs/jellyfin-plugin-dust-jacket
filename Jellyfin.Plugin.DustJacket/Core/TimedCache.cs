@@ -8,6 +8,7 @@ public sealed class TimedCache<TKey, TValue>
     private readonly int _capacity;
     private readonly Dictionary<TKey, Entry> _entries = new();
     private readonly object _gate = new();
+    private long _changes;
 
     public TimedCache(Func<DateTimeOffset>? now = null, int capacity = 5000)
     {
@@ -23,6 +24,38 @@ public sealed class TimedCache<TKey, TValue>
             {
                 return _entries.Count;
             }
+        }
+    }
+
+    /// <summary>Counts the values stored with <see cref="Set"/>, so a saved copy can tell whether it is out of date.</summary>
+    public long Changes
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _changes;
+            }
+        }
+    }
+
+    /// <summary>The entries that have not expired, with the <see cref="Changes"/> count they are a copy of.</summary>
+    public IReadOnlyList<(TKey Key, TValue Value, DateTimeOffset ExpiresAt)> Entries(out long changes)
+    {
+        lock (_gate)
+        {
+            var now = _now();
+            changes = _changes;
+            return _entries.Where(pair => pair.Value.ExpiresAt > now).Select(pair => (pair.Key, pair.Value.Value, pair.Value.ExpiresAt)).ToList();
+        }
+    }
+
+    /// <summary>Puts back an entry saved earlier, with its original expiry. An entry that has expired by now is dropped.</summary>
+    public void Restore(TKey key, TValue value, DateTimeOffset expiresAt)
+    {
+        lock (_gate)
+        {
+            Store(key, value, expiresAt);
         }
     }
 
@@ -50,14 +83,25 @@ public sealed class TimedCache<TKey, TValue>
     {
         lock (_gate)
         {
-            var now = _now();
-            if (!_entries.ContainsKey(key) && _entries.Count >= _capacity)
-            {
-                MakeRoom(now);
-            }
-
-            _entries[key] = new Entry(value, now + lifetime, now);
+            Store(key, value, _now() + lifetime);
+            _changes++;
         }
+    }
+
+    private void Store(TKey key, TValue value, DateTimeOffset expiresAt)
+    {
+        var now = _now();
+        if (expiresAt <= now)
+        {
+            return;
+        }
+
+        if (!_entries.ContainsKey(key) && _entries.Count >= _capacity)
+        {
+            MakeRoom(now);
+        }
+
+        _entries[key] = new Entry(value, expiresAt, now);
     }
 
     private void MakeRoom(DateTimeOffset now)

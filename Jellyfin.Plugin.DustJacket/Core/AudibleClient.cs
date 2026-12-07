@@ -3,8 +3,8 @@ using System.Net;
 namespace Jellyfin.Plugin.DustJacket.Core;
 
 /// <summary>
-/// Reads Audible's unofficial catalogue: a book by ASIN, or a search by title and author. Optional and switched off by default
-/// (see the terms in <c>README</c> and the settings page). Cached, rate limited, and backing off like every source. Anything that
+/// Reads Audible's unofficial catalogue: a book by ASIN, or a search by title and author. Optional, on by default
+/// (the user can switch it off; see the terms in <c>README</c> and the settings page). Cached, rate limited, and backing off like every source. Anything that
 /// goes wrong gives null.
 /// </summary>
 public sealed class AudibleClient
@@ -15,6 +15,7 @@ public sealed class AudibleClient
     private readonly Func<AudibleClientOptions> _optionsSource;
     private readonly IRateLimiter _limiter;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly FailureMemory _down;
     private readonly TimedCache<string, SourceBookHolder> _books;
     private readonly TimedCache<string, AudibleSearchResult> _searches;
 
@@ -23,14 +24,17 @@ public sealed class AudibleClient
         Func<AudibleClientOptions> optionsSource,
         IRateLimiter limiter,
         Func<DateTimeOffset>? now = null,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        TimedCache<string, SourceBookHolder>? books = null,
+        TimedCache<string, AudibleSearchResult>? searches = null)
     {
         _http = http;
         _optionsSource = optionsSource;
         _limiter = limiter;
         _delay = delay ?? Task.Delay;
-        _books = new TimedCache<string, SourceBookHolder>(now);
-        _searches = new TimedCache<string, AudibleSearchResult>(now);
+        _down = new FailureMemory(now);
+        _books = books ?? new TimedCache<string, SourceBookHolder>(now);
+        _searches = searches ?? new TimedCache<string, AudibleSearchResult>(now);
     }
 
     public async Task<SourceBook?> GetBookAsync(string asin, CancellationToken cancellationToken)
@@ -85,8 +89,14 @@ public sealed class AudibleClient
         return result;
     }
 
-    private Task<HttpAnswer> GetAsync(string url, AudibleClientOptions options, CancellationToken cancellationToken)
-        => PoliteGet.SendAsync(
+    private async Task<HttpAnswer> GetAsync(string url, AudibleClientOptions options, CancellationToken cancellationToken)
+    {
+        if (_down.Paused)
+        {
+            return new HttpAnswer(null, string.Empty, "SERVICE_PAUSED");
+        }
+
+        var answer = await PoliteGet.SendAsync(
             _http,
             url,
             options.UserAgent,
@@ -94,8 +104,12 @@ public sealed class AudibleClient
             _limiter,
             _delay,
             null,
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+        if (answer.Failure is not null)
+        {
+            _down.Failed(options.FailurePause);
+        }
 
-    /// <summary>Lets the cache remember "no such book" as well as a book.</summary>
-    private sealed record SourceBookHolder(SourceBook? Book);
+        return answer;
+    }
 }

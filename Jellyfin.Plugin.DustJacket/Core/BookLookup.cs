@@ -90,10 +90,9 @@ public sealed class BookLookup
         return found with { Asin = used, Origins = origins };
     }
 
-    /// <summary>Whether any value the plugin writes is still missing.</summary>
+    /// <summary>Whether any value the plugin writes is still missing. The series is left out: a book may have none.</summary>
     private static bool IsIncomplete(SourceBook book)
-        => book.SeriesPrimary?.Position is null
-            || book.Authors.Count == 0
+        => book.Authors.Count == 0
             || book.Narrators.Count == 0
             || book.Genres.Count == 0
             || book.ReleaseYear is null

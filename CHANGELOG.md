@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1.0 (2026-12-07)
+
+Fixes from a code audit, and a lookup cache that survives restarts.
+
+- A book whose tags you locked is no longer touched by the series tag clean-up.
+- After a lookup fails even after its retries, Audnexus and Audible are left alone for 5 minutes instead of being tried again for every book.
+- Series collections keep books you added to them yourself, and nothing is changed when the library lists no audiobooks at all.
+- The statistics page reads the people of all books in one query instead of one per book.
+- Audible is no longer asked about a complete book that is in no series.
+- The Audnexus cache key includes the service address, so switching to a self-hosted Audnexus does not serve old answers.
+- Answers from Audnexus and Audible are saved in the server's data folder and read back after a restart, so a restart does not ask the services about every book again.
+- The GitHub Actions used by the workflows are pinned to commit hashes.
+
 ## 0.1.0.0 (2026-12-03)
 
 First release. Gives audiobooks the data Jellyfin does not have: series and book number (including half-books such as 3.5), narrators, summary, year,

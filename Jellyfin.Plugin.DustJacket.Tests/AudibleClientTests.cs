@@ -104,14 +104,28 @@ public class AudibleClientTests
     }
 
     [Fact]
-    public async Task A_service_failure_gives_nothing_and_is_not_remembered()
+    public async Task A_service_failure_gives_nothing_and_is_not_remembered_once_the_pause_is_over()
     {
-        var s = Make(
-            h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}").Reply(HttpStatusCode.OK, ProductJson),
-            new AudibleClientOptions { MaxRetries = 0 });
+        var options = new AudibleClientOptions { MaxRetries = 0 };
+        var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}").Reply(HttpStatusCode.OK, ProductJson), options);
 
         Assert.Null(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
+        s.Clock.Now += options.FailurePause;
         Assert.NotNull(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task After_a_failure_the_service_is_left_alone_for_the_pause()
+    {
+        var options = new AudibleClientOptions { MaxRetries = 0 };
+        var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}"), options);
+
+        Assert.Null(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
+        s.Clock.Now += options.FailurePause - TimeSpan.FromSeconds(1);
+        Assert.Null(await s.Client.GetBookAsync("B0TESTAUDC", CancellationToken.None));
+        Assert.Null(await s.Client.SearchAsync("A title", "An author", CancellationToken.None));
+
+        Assert.Single(s.Handler.Requests);
     }
 
     [Fact]

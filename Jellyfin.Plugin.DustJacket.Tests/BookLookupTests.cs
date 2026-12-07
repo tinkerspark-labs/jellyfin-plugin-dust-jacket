@@ -252,6 +252,18 @@ public class BookLookupTests
     }
 
     [Fact]
+    public async Task Audible_is_not_asked_for_a_complete_book_that_is_in_no_series()
+    {
+        var noSeries = string.Join("\n", AudnexusJson.Split('\n').Where(line => !line.Contains("\"series")));
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, noSeries));
+
+        var book = await s.Lookup.FindAsync(WithId(), CancellationToken.None);
+
+        Assert.Null(book!.SeriesPrimary);
+        Assert.Single(s.Handler.Requests);
+    }
+
+    [Fact]
     public async Task Audible_is_not_asked_when_nothing_is_missing()
     {
         var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, AudnexusJson));

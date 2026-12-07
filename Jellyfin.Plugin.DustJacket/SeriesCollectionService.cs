@@ -41,6 +41,13 @@ public class SeriesCollectionService
             .OfType<AudioBook>()
             .ToList();
 
+        // An empty list may only mean the library is unavailable. Planning from it would delete every collection.
+        if (books.Count == 0)
+        {
+            _logger.LogInformation("No audiobooks found, so series tags and collections are left as they are");
+            return;
+        }
+
         var cleaned = 0;
         foreach (var book in books)
         {
@@ -62,8 +69,14 @@ public class SeriesCollectionService
             .OfType<BoxSet>()
             .Where(box => !string.IsNullOrEmpty(box.GetProviderId(CollectionMarker)))
             .ToList();
+
+        // Only books that carry the plugin's series tags are the plugin's to arrange. Anything else the user put in a collection stays.
+        var tagged = books.Where(book => book.Tags.Any(SeriesTags.IsPluginTag)).Select(book => book.Id).ToHashSet();
         var managed = existing
-            .Select(box => new ManagedCollection(box.Id.ToString("N"), box.GetProviderId(CollectionMarker)!, box.GetLinkedChildren().Select(child => child.Id.ToString("N")).ToList()))
+            .Select(box => new ManagedCollection(
+                box.Id.ToString("N"),
+                box.GetProviderId(CollectionMarker)!,
+                box.GetLinkedChildren().Where(child => tagged.Contains(child.Id)).Select(child => child.Id.ToString("N")).ToList()))
             .ToList();
 
         var plan = SeriesCollectionPlanner.Plan(seriesBooks, managed);
@@ -81,7 +94,7 @@ public class SeriesCollectionService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var box = existing.First(item => item.Id.ToString("N") == rebuild.CollectionId);
-            var current = box.GetLinkedChildren().Select(child => child.Id).ToList();
+            var current = box.GetLinkedChildren().Select(child => child.Id).Where(tagged.Contains).ToList();
             if (current.Count > 0)
             {
                 await _collections.RemoveFromCollectionAsync(box.Id, current).ConfigureAwait(false);
@@ -107,7 +120,8 @@ public class SeriesCollectionService
 
     private async Task<bool> FixConflictingTagsAsync(AudioBook book, CancellationToken cancellationToken)
     {
-        if (!SeriesTags.HasConflicts(book.Tags))
+        // A book the user locked (or whose tags they locked) is left as it is.
+        if (book.IsLocked || book.LockedFields.Contains(MetadataField.Tags) || !SeriesTags.HasConflicts(book.Tags))
         {
             return false;
         }

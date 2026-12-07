@@ -17,6 +17,9 @@ public sealed class AudibleClientOptions
     /// <summary>How long "no such book" and empty search answers are remembered.</summary>
     public TimeSpan NegativeTtl { get; init; } = TimeSpan.FromDays(1);
 
+    /// <summary>How long the service is left alone after a request failed even after its retries.</summary>
+    public TimeSpan FailurePause { get; init; } = TimeSpan.FromMinutes(5);
+
     public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromSeconds(60);
 
     public TimeSpan Backoff { get; init; } = TimeSpan.FromSeconds(2);

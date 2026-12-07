@@ -14,14 +14,16 @@ public sealed class AudnexusClient
     private readonly IRateLimiter _limiter;
     private readonly TimedCache<string, AudnexusParseResult> _cache;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly FailureMemory _down;
 
     public AudnexusClient(
         HttpClient http,
         AudnexusClientOptions options,
         IRateLimiter limiter,
         TimedCache<string, AudnexusParseResult> cache,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
-        : this(http, () => options, limiter, cache, delay)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<DateTimeOffset>? now = null)
+        : this(http, () => options, limiter, cache, delay, now)
     {
     }
 
@@ -31,13 +33,15 @@ public sealed class AudnexusClient
         Func<AudnexusClientOptions> optionsSource,
         IRateLimiter limiter,
         TimedCache<string, AudnexusParseResult> cache,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<DateTimeOffset>? now = null)
     {
         _http = http;
         _optionsSource = optionsSource;
         _limiter = limiter;
         _cache = cache;
         _delay = delay ?? Task.Delay;
+        _down = new FailureMemory(now);
     }
 
     public async Task<AudnexusParseResult> GetBookAsync(string asin, CancellationToken cancellationToken)
@@ -49,10 +53,15 @@ public sealed class AudnexusClient
             return Error("INVALID_ASIN", "Not a valid ASIN.");
         }
 
-        var key = options.Region + "/" + asin;
+        var key = options.BaseUrl.TrimEnd('/') + "|" + options.Region + "/" + asin;
         if (_cache.TryGet(key, out var cached))
         {
             return cached;
+        }
+
+        if (_down.Paused)
+        {
+            return Error("SERVICE_PAUSED", "The service failed a moment ago and is left alone for a while.");
         }
 
         var url = options.BaseUrl.TrimEnd('/') + "/books/" + Uri.EscapeDataString(asin) + "?region=" + Uri.EscapeDataString(options.Region);
@@ -65,6 +74,11 @@ public sealed class AudnexusClient
             _delay,
             body => AudnexusParser.Parse(body).Error?.RetryAfterSeconds,
             cancellationToken).ConfigureAwait(false);
+
+        if (answer.Failure is not null)
+        {
+            _down.Failed(options.FailurePause);
+        }
 
         switch (answer.Failure)
         {

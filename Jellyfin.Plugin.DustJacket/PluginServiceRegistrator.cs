@@ -12,15 +12,21 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddSingleton(_ => new AudnexusClient(
+        // What the services answered is kept across restarts, so a restart does not ask them about every book again.
+        serviceCollection.AddSingleton(services => new LookupCaches(
+            Path.Combine(services.GetRequiredService<IApplicationPaths>().DataPath, "dustjacket"),
+            message => services.GetRequiredService<ILogger<LookupCaches>>().LogWarning("{Message}", message)));
+        serviceCollection.AddSingleton(services => new AudnexusClient(
             ServiceHttp.Create(),
             CurrentOptions,
             new MinIntervalRateLimiter(TimeSpan.FromSeconds(1)),
-            new TimedCache<string, AudnexusParseResult>()));
-        serviceCollection.AddSingleton(_ => new AudibleClient(
+            services.GetRequiredService<LookupCaches>().Audnexus));
+        serviceCollection.AddSingleton(services => new AudibleClient(
             ServiceHttp.Create(),
             CurrentAudibleOptions,
-            new MinIntervalRateLimiter(TimeSpan.FromSeconds(2))));
+            new MinIntervalRateLimiter(TimeSpan.FromSeconds(2)),
+            books: services.GetRequiredService<LookupCaches>().AudibleBooks,
+            searches: services.GetRequiredService<LookupCaches>().AudibleSearches));
         serviceCollection.AddSingleton(services => new BookLookup(
             services.GetRequiredService<AudnexusClient>(),
             SidecarFile.Read,

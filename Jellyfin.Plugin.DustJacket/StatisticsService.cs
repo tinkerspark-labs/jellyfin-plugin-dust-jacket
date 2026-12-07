@@ -2,6 +2,7 @@ using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.DustJacket.Core;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 
 namespace Jellyfin.Plugin.DustJacket;
 
@@ -35,10 +36,11 @@ public class StatisticsService
             _credits.Forget(recorded.Except(items.Select(item => item.Id)));
         }
 
+        var people = _library.GetPeopleByItems(items.Select(item => item.Id).ToList());
         var books = items
             .Select(item =>
             {
-                var values = _reader.Values(item);
+                var values = _reader.Values(item, people.TryGetValue(item.Id, out var found) ? found : Array.Empty<PersonInfo>());
                 return LibraryBook.Of(item.Id, item.Name ?? string.Empty, _reader.Snapshot(item, values), values.Tags, item.SeriesName, item.IndexNumber);
             })
             .ToList();

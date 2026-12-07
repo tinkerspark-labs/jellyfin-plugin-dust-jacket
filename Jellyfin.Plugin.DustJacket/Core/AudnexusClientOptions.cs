@@ -18,6 +18,9 @@ public sealed class AudnexusClientOptions
     public TimeSpan NegativeTtl { get; init; } = TimeSpan.FromDays(1);
 
     /// <summary>The longest the client will wait because a service asked it to slow down.</summary>
+    /// <summary>How long the service is left alone after a request failed even after its retries.</summary>
+    public TimeSpan FailurePause { get; init; } = TimeSpan.FromMinutes(5);
+
     public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromSeconds(60);
 
     /// <summary>Pause before the first retry after a server or network error; doubles with each further retry.</summary>

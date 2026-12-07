@@ -31,7 +31,7 @@ public class AudnexusClientTests
         var clock = new FakeClock();
         var limiter = new CountingLimiter();
         var cache = new TimedCache<string, AudnexusParseResult>(() => clock.Now, 100);
-        var client = new AudnexusClient(new HttpClient(handler), options ?? new AudnexusClientOptions(), limiter, cache, clock.Delay);
+        var client = new AudnexusClient(new HttpClient(handler), options ?? new AudnexusClientOptions(), limiter, cache, clock.Delay, () => clock.Now);
         return new Setup(client, handler, clock, limiter);
     }
 
@@ -152,6 +152,7 @@ public class AudnexusClientTests
             .Reply(HttpStatusCode.OK, BookJson), options);
 
         var failed = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
+        s.Clock.Now += options.FailurePause;
         var later = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
 
         Assert.Equal("RATE_LIMIT_EXCEEDED", failed.Error!.Code);
@@ -180,6 +181,22 @@ public class AudnexusClientTests
         var result = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
 
         Assert.Equal("NETWORK_ERROR", result.Error!.Code);
+        Assert.Equal(2, s.Handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task After_a_failure_other_books_are_not_asked_for_until_the_pause_is_over()
+    {
+        var options = new AudnexusClientOptions { MaxRetries = 0 };
+        var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}").Reply(HttpStatusCode.OK, BookJson), options);
+
+        Assert.Equal("SERVER_ERROR", (await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None)).Error!.Code);
+        s.Clock.Now += options.FailurePause - TimeSpan.FromSeconds(1);
+        Assert.Equal("SERVICE_PAUSED", (await s.Client.GetBookAsync("B0TESTBBBB", CancellationToken.None)).Error!.Code);
+        Assert.Single(s.Handler.Requests);
+
+        s.Clock.Now += TimeSpan.FromSeconds(1);
+        Assert.NotNull((await s.Client.GetBookAsync("B0TESTBBBB", CancellationToken.None)).Book);
         Assert.Equal(2, s.Handler.Requests.Count);
     }
 

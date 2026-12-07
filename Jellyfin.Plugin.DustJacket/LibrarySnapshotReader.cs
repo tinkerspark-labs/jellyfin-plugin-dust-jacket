@@ -21,14 +21,17 @@ public class LibrarySnapshotReader
     }
 
     /// <summary>The values of a book, or none for a book that is not in the library yet.</summary>
-    public ExistingValues Values(AudioBook? item)
+    public ExistingValues Values(AudioBook? item) => Values(item, item is null ? Array.Empty<PersonInfo>() : _library.GetPeople(item));
+
+    /// <summary>The same, with the book's people already read (one query can read them for many books).</summary>
+    public ExistingValues Values(AudioBook? item, IEnumerable<PersonInfo> allPeople)
     {
         if (item is null)
         {
             return new ExistingValues(null, null, null, Array.Empty<string>(), Array.Empty<string>(), Array.Empty<PersonRef>(), Array.Empty<string>(), null);
         }
 
-        var people = _library.GetPeople(item)
+        var people = allPeople
             .Select(person => person.Type == PersonKind.Author
                 ? new PersonRef(person.Name, PersonRole.Author)
                 : person.Type == PersonKind.Actor && string.Equals(person.Role, NarratorRole, StringComparison.OrdinalIgnoreCase)

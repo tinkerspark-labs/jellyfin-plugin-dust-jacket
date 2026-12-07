@@ -85,4 +85,32 @@ public class TimedCacheTests
         Assert.True(cache.TryGet("second", out _));
         Assert.True(cache.TryGet("third", out _));
     }
+
+    [Fact]
+    public void A_restored_entry_keeps_its_expiry_and_an_expired_one_is_dropped()
+    {
+        var (cache, clock) = Make();
+
+        cache.Restore("alive", "one", clock.Now + TimeSpan.FromMinutes(5));
+        cache.Restore("dead", "two", clock.Now - TimeSpan.FromSeconds(1));
+        clock.Now += TimeSpan.FromMinutes(4);
+
+        Assert.True(cache.TryGet("alive", out _));
+        Assert.False(cache.TryGet("dead", out _));
+        Assert.Equal(0, cache.Changes);
+    }
+
+    [Fact]
+    public void The_change_count_rises_with_each_set_and_entries_list_only_what_has_not_expired()
+    {
+        var (cache, clock) = Make();
+        cache.Set("a", "one", TimeSpan.FromMinutes(1));
+        cache.Set("b", "two", TimeSpan.FromMinutes(10));
+        clock.Now += TimeSpan.FromMinutes(2);
+
+        var entries = cache.Entries(out var changes);
+
+        Assert.Equal(2, changes);
+        Assert.Equal("b", Assert.Single(entries).Key);
+    }
 }
