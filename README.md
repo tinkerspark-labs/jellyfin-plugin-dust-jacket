@@ -15,7 +15,8 @@ number (including half-books such as 3.5), narrators, summary, year, genres, pub
 When Jellyfin refreshes an audiobook, the plugin looks the book up and fills in:
 
 - the series name, book number and exact position, as the tags `Series: Name` and `Series Position: 3.5` (Jellyfin does not pass a
-  series name on to apps for audiobooks), and **one collection per series** with two or more books
+  series name on to apps for audiobooks), and **one collection per series** with two or more books. A box set that covers books 1 to 3
+  gets book number 1, `Series Position: 1` and the extra tag `Series Position End: 3`, because Jellyfin has no field for a range
 - narrators and authors, summary, year, genres and cover
 - the publisher (as the book's studio) and the Audible rating (out of 5, doubled to Jellyfin's 10-point community rating)
 - the ASIN, shown as an editable id on the book
@@ -95,7 +96,8 @@ or for a library whose list was saved before the plugin was installed.
 1. Dashboard, **Libraries**, open the library's menu and choose **Manage library**.
 2. Tick **Dust Jacket** under both **Metadata downloaders** and **Image fetchers** for audiobooks. Jellyfin 12.4 labels
    those two lists `(TypeOptionPluralAudioBook)`. Press **OK**.
-3. Refresh the library's metadata. Jellyfin applies a downloader change to books already in the library only when you do.
+3. Refresh the library's metadata with **Search for missing metadata** (or Replace all). Jellyfin applies a downloader change to books
+   already in the library only when you do, and "Scan for new and updated files" never asks the plugin.
 
 Series collections are updated after each library scan, or from Dashboard, **Scheduled Tasks**,
 "Dust Jacket: update series collections".
@@ -107,6 +109,7 @@ Series collections are updated after each library scan, or from Dashboard, **Sch
 | Audnexus address | `https://api.audnex.us` |
 | Audible region (choose the store you buy from) | **Australia** |
 | When a book already has a value | Keep it and only fill what is empty |
+| Fields to never touch (series, description, year, genres, authors, narrators, publisher, rating, cover) | None ticked |
 | Use `metadata.json` files next to books | On |
 | Use Audible's catalogue | **On** |
 | Keep one collection per series | On |

@@ -35,7 +35,7 @@ public static class OverwriteRules
         var owned = PluginOwnsSeries(existing);
         var writeSeries = replace || owned;
 
-        var series = incoming.SeriesName is null ? null : new SeriesRef(incoming.SeriesName, incoming.SeriesPosition);
+        var series = incoming.SeriesName is null ? null : new SeriesRef(incoming.SeriesName, incoming.SeriesPosition, incoming.SeriesPositionEnd);
         var index = writeSeries ? incoming.IndexNumber ?? (owned ? null : existing.IndexNumber) : existing.IndexNumber;
         var tags = writeSeries ? SeriesTags.Replace(existing.Tags, series) : existing.Tags.ToArray();
 
@@ -51,7 +51,8 @@ public static class OverwriteRules
             replace ? (incoming.People.Count > 0 ? incoming.People : existing.People) : MergePeople(existing.People, incoming.People),
             incoming.ImageUrl,
             PickNames(existing.Studios, incoming.Studios, replace),
-            replace ? incoming.CommunityRating ?? existing.CommunityRating : existing.CommunityRating ?? incoming.CommunityRating);
+            replace ? incoming.CommunityRating ?? existing.CommunityRating : existing.CommunityRating ?? incoming.CommunityRating,
+            writeSeries ? incoming.SeriesPositionEnd : null);
     }
 
     private static bool PluginOwnsSeries(ExistingValues existing)

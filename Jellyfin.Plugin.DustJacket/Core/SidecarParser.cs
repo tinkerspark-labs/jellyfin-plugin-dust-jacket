@@ -94,7 +94,8 @@ public static class SidecarParser
     {
         var match = SeriesNumber.Match(text);
         var name = (match.Success ? text[..match.Index] : text).Trim();
-        return name.Length == 0 ? null : new SourceSeries(null, name, match.Success ? SeriesTextParser.ParsePosition(match.Groups["number"].Value) : null);
+        var (first, last) = SeriesTextParser.ParseRange(match.Success ? match.Groups["number"].Value : null);
+        return name.Length == 0 ? null : new SourceSeries(null, name, first, last);
     }
 
     private static int? Year(JsonElement? publishedYear, JsonElement? publishedDate)

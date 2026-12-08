@@ -13,6 +13,9 @@ public static class SeriesTags
 
     public const string PositionPrefix = "Series Position: ";
 
+    /// <summary>Written only for a collection of several books: the last book's number, with <see cref="PositionPrefix"/> holding the first.</summary>
+    public const string EndPrefix = "Series Position End: ";
+
     public static string[] Build(SeriesRef? series)
     {
         if (series is null)
@@ -21,9 +24,29 @@ public static class SeriesTags
         }
 
         var name = NamePrefix + series.Name;
-        return series.Position is { } position
-            ? new[] { name, PositionPrefix + position.ToString("0.############################", CultureInfo.InvariantCulture) }
-            : new[] { name };
+        if (series.Position is not { } position)
+        {
+            return new[] { name };
+        }
+
+        var first = PositionPrefix + Number(position);
+        return series.PositionEnd is { } end && end > position ? new[] { name, first, EndPrefix + Number(end) } : new[] { name, first };
+    }
+
+    private static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
+
+    /// <summary>The last book's number of a collection from the first clean end tag, or null.</summary>
+    public static decimal? ReadPositionEnd(IEnumerable<string> tags)
+    {
+        foreach (var tag in tags.Select(tag => tag.Trim()).Where(tag => tag.StartsWith(EndPrefix.TrimEnd(), StringComparison.Ordinal)))
+        {
+            if (SeriesTextParser.ParsePosition(tag[EndPrefix.TrimEnd().Length..]) is { } end)
+            {
+                return end;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The exact position from the first clean position tag, or null.</summary>
@@ -48,7 +71,8 @@ public static class SeriesTags
     public static bool IsPluginTag(string tag)
     {
         var trimmed = tag.TrimStart();
-        return trimmed.StartsWith(NamePrefix, StringComparison.Ordinal) || trimmed.StartsWith(PositionPrefix, StringComparison.Ordinal);
+        return trimmed.StartsWith(NamePrefix, StringComparison.Ordinal) || trimmed.StartsWith(PositionPrefix, StringComparison.Ordinal)
+            || trimmed.StartsWith(EndPrefix, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -59,6 +83,7 @@ public static class SeriesTags
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var positions = new HashSet<decimal>();
+        var ends = new HashSet<decimal>();
         foreach (var tag in tags.Select(tag => tag.Trim()))
         {
             if (tag.StartsWith(NamePrefix.TrimEnd(), StringComparison.Ordinal))
@@ -74,9 +99,18 @@ public static class SeriesTags
 
                 positions.Add(position);
             }
+            else if (tag.StartsWith(EndPrefix.TrimEnd(), StringComparison.Ordinal))
+            {
+                if (ReadPositionEnd(new[] { tag }) is not { } end)
+                {
+                    return true;
+                }
+
+                ends.Add(end);
+            }
         }
 
-        return names.Count > 1 || positions.Count > 1;
+        return names.Count > 1 || positions.Count > 1 || ends.Count > 1;
     }
 
     /// <summary>The user's own tags, with the plugin's old series tags swapped for the current ones.</summary>

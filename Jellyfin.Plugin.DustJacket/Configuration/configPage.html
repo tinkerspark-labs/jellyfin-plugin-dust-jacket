@@ -32,6 +32,8 @@
                 <div class="dj-report"></div>
                 <button is="emby-button" type="button" class="raised emby-button dj-update"><span>Update figures</span></button>
             </section>
+            <p class="fieldDescription">Nothing changing? For each audiobook library, tick <b>Dust Jacket</b> under Metadata downloaders and Image fetchers
+                (Dashboard, Libraries, Manage library), then refresh with "Search for missing metadata". Jellyfin does not tick it for you.</p>
             <h3>Settings</h3>
             <p>Looks audiobooks up by their Audible ASIN through Audnexus and adds series, book number, narrators, summary, year, genres,
                 publisher, rating and cover. The ASIN is read from the book's own id, a metadata.json file, or text such as [B0XXXXXXXX]
@@ -67,6 +69,45 @@
                     </select>
                     <div class="fieldDescription">An ordinary refresh in Jellyfin only fills empty fields, whichever you choose. Replace takes effect when you refresh with
                         "Replace all metadata", and then also overwrites values you typed yourself. Fields you lock in Jellyfin are always kept. A whole book locked in Jellyfin is never touched.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <div class="fieldDescription">Never touch these fields. A ticked field keeps what the book has, even if it is empty, so the plugin does not fill it either.</div>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Series" type="checkbox" is="emby-checkbox" />
+                        <span>Series name, book number and series tags</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Description" type="checkbox" is="emby-checkbox" />
+                        <span>Description</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Year" type="checkbox" is="emby-checkbox" />
+                        <span>Year</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Genres" type="checkbox" is="emby-checkbox" />
+                        <span>Genres</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Authors" type="checkbox" is="emby-checkbox" />
+                        <span>Authors</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Narrators" type="checkbox" is="emby-checkbox" />
+                        <span>Narrators</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Publisher" type="checkbox" is="emby-checkbox" />
+                        <span>Publisher</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Rating" type="checkbox" is="emby-checkbox" />
+                        <span>Rating</span>
+                    </label>
+                    <label class="emby-checkbox-label">
+                        <input class="dj-protect" data-field="Cover" type="checkbox" is="emby-checkbox" />
+                        <span>Cover image</span>
+                    </label>
                 </div>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
@@ -237,6 +278,9 @@
                     page.querySelector('#AudnexusBaseUrl').value = config.AudnexusBaseUrl || '';
                     page.querySelector('#Region').value = config.Region || 'au';
                     page.querySelector('#OverwritePolicy').value = config.OverwritePolicy || 'FillEmptyOnly';
+                    page.querySelectorAll('.dj-protect').forEach(function (box) {
+                        box.checked = (config.ProtectedFields || []).indexOf(box.dataset.field) >= 0;
+                    });
                     page.querySelector('#CreateSeriesCollections').checked = config.CreateSeriesCollections !== false;
                     page.querySelector('#UseSidecarFiles').checked = config.UseSidecarFiles !== false;
                     page.querySelector('#UseAudible').checked = config.UseAudible !== false;
@@ -251,6 +295,8 @@
                     config.AudnexusBaseUrl = page.querySelector('#AudnexusBaseUrl').value.trim();
                     config.Region = page.querySelector('#Region').value;
                     config.OverwritePolicy = page.querySelector('#OverwritePolicy').value;
+                    config.ProtectedFields = Array.from(page.querySelectorAll('.dj-protect'))
+                        .filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.field; });
                     config.CreateSeriesCollections = page.querySelector('#CreateSeriesCollections').checked;
                     config.UseSidecarFiles = page.querySelector('#UseSidecarFiles').checked;
                     config.UseAudible = page.querySelector('#UseAudible').checked;

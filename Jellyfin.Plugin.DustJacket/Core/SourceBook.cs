@@ -1,7 +1,7 @@
 namespace Jellyfin.Plugin.DustJacket.Core;
 
 /// <summary>One series entry as a source reports it.</summary>
-public sealed record SourceSeries(string? Asin, string Name, decimal? Position);
+public sealed record SourceSeries(string? Asin, string Name, decimal? Position, decimal? PositionEnd = null);
 
 /// <summary>What a source (Audnexus or a metadata.json file) says about a book: the fields the plugin uses.</summary>
 public sealed record SourceBook(
@@ -59,9 +59,11 @@ public sealed record SourceBook(
         => url is { Length: <= MaxAddress } && Uri.TryCreate(url, UriKind.Absolute, out var address)
             && (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp) ? url : null;
 
+    private static decimal? Sane(decimal? position) => position is >= 0m and <= 100_000m ? position : null;
+
     private static SourceSeries? CleanSeries(SourceSeries? series)
         => SourceText.Line(series?.Name, MaxName) is { } name
-            ? series! with { Asin = SourceText.Line(series.Asin, 32), Name = name, Position = series.Position is >= 0m and <= 100_000m ? series.Position : null }
+            ? series! with { Asin = SourceText.Line(series.Asin, 32), Name = name, Position = Sane(series.Position), PositionEnd = Sane(series.PositionEnd) }
             : null;
 
     /// <summary>

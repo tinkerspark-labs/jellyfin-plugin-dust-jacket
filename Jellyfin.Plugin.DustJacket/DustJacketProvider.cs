@@ -63,7 +63,8 @@ public class DustJacketProvider : IRemoteMetadataProvider<AudioBook, SongInfo>, 
         }
 
         var policy = config?.OverwritePolicy ?? OverwritePolicy.FillEmptyOnly;
-        var mapped = OverwriteRules.Apply(MetadataMapper.Map(book), existing, policy);
+        var mapped = Core.ProtectedFields.Apply(
+            OverwriteRules.Apply(MetadataMapper.Map(book), existing, policy), existing, config?.ProtectedFields);
         if (existingItem is not null)
         {
             Record(existingItem, existing, mapped, book);

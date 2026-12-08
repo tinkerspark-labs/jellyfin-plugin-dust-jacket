@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0.0 (2026-12-08)
+
+Fields you can protect, and books that cover a range of a series.
+
+- The settings page has a tick box for each field the plugin should never touch: series, description, year, genres, authors, narrators, publisher, rating and cover. A ticked field keeps what the book has, even if it is empty.
+- A box set that covers several books, such as books 1 to 3, now gets book number 1 and the tags `Series Position: 1` and `Series Position End: 3`. Before, a range gave the book no number. Ranges are read from Audnexus, Audible and metadata.json files.
+- The settings page and the README say that Dust Jacket must be ticked as a metadata downloader on each audiobook library, and that "Search for missing metadata" is the refresh to use.
+
 ## 0.1.1.0 (2026-12-07)
 
 Fixes from a code audit, and a lookup cache that survives restarts.

@@ -127,12 +127,21 @@ public class AudnexusParserTests
     }
 
     [Fact]
-    public void A_series_with_a_position_that_is_not_a_plain_number_keeps_the_name_and_no_position()
+    public void A_series_with_a_position_that_is_not_a_number_keeps_the_name_and_no_position()
     {
-        const string json = """{"asin":"B0TESTAAAA","title":"T","seriesPrimary":{"name":"S","position":"1-3"}}""";
+        const string json = """{"asin":"B0TESTAAAA","title":"T","seriesPrimary":{"name":"S","position":"one"}}""";
         var book = AudnexusParser.Parse(json).Book!;
         Assert.Equal("S", book.SeriesPrimary!.Name);
         Assert.Null(book.SeriesPrimary.Position);
+    }
+
+    [Fact]
+    public void A_series_position_that_is_a_range_gives_the_first_and_last_book()
+    {
+        const string json = """{"asin":"B0TESTAAAA","title":"T","seriesPrimary":{"name":"S","position":"1-3"}}""";
+        var series = AudnexusParser.Parse(json).Book!.SeriesPrimary!;
+        Assert.Equal(1m, series.Position);
+        Assert.Equal(3m, series.PositionEnd);
     }
 
     [Fact]

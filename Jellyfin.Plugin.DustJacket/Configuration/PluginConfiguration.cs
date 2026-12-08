@@ -15,6 +15,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Whether values a book already has are kept (the default) or replaced by the source's.</summary>
     public OverwritePolicy OverwritePolicy { get; set; } = OverwritePolicy.FillEmptyOnly;
 
+    /// <summary>Fields the plugin never touches, not even to fill them (names in <see cref="ProtectedFields"/>).</summary>
+    public string[] ProtectedFields { get; set; } = Array.Empty<string>();
+
     /// <summary>Whether a metadata.json file next to a book (the format Audiobookshelf writes) is used. Its values win over Audnexus.</summary>
     public bool UseSidecarFiles { get; set; } = true;
 

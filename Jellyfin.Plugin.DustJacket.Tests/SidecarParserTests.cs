@@ -35,7 +35,7 @@ public class SidecarParserTests
     [InlineData("Test Saga", "Test Saga", null)]
     [InlineData("Test Saga #3.5", "Test Saga", 3.5)]
     [InlineData("Test Saga #1a", "Test Saga", null)]
-    [InlineData("Test Saga #1-3", "Test Saga", null)]
+    [InlineData("Test Saga #1-3", "Test Saga", 1.0)]
     [InlineData("Agent #7 Files", "Agent #7 Files", null)]
     [InlineData("Part #1 #2", "Part #1", 2.0)]
     public void Series_text_follows_the_files_own_name_hash_number_form(string text, string name, double? position)

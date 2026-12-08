@@ -164,6 +164,7 @@ public static class AudnexusParser
             };
         }
 
-        return new SourceSeries(ReadString(series, "asin"), name, SeriesTextParser.ParsePosition(position));
+        var (first, last) = SeriesTextParser.ParseRange(position);
+        return new SourceSeries(ReadString(series, "asin"), name, first, last);
     }
 }

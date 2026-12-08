@@ -55,7 +55,7 @@ public static class BookCombiner
         }
 
         return preferred.Position is null && other is not null && string.Equals(preferred.Name.Trim(), other.Name.Trim(), StringComparison.OrdinalIgnoreCase)
-            ? preferred with { Position = other.Position }
+            ? preferred with { Position = other.Position, PositionEnd = other.PositionEnd }
             : preferred;
     }
 }

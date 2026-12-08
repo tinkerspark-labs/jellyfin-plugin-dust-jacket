@@ -138,7 +138,7 @@ public class SeriesCollectionService
         }
 
         var mapped = MetadataMapper.Map(found);
-        var series = mapped.SeriesName is null ? null : new SeriesRef(mapped.SeriesName, mapped.SeriesPosition);
+        var series = mapped.SeriesName is null ? null : new SeriesRef(mapped.SeriesName, mapped.SeriesPosition, mapped.SeriesPositionEnd);
         var before = SeriesSnapshot(book);
         book.Tags = SeriesTags.Replace(book.Tags, series);
         await book.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);

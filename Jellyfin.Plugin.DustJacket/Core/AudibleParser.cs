@@ -154,9 +154,9 @@ public static class AudibleParser
     private static (SourceSeries? Primary, SourceSeries? Secondary) Series(JsonElement product)
     {
         var all = Items(product, "series")
-            .Select(item => (Name: Text(item, "title"), Asin: Text(item, "asin"), Sequence: Text(item, "sequence")))
+            .Select(item => (Name: Text(item, "title"), Asin: Text(item, "asin"), Range: SeriesTextParser.ParseRange(Text(item, "sequence"))))
             .Where(item => item.Name is not null)
-            .Select(item => new SourceSeries(item.Asin, item.Name!, SeriesTextParser.ParsePosition(item.Sequence)))
+            .Select(item => new SourceSeries(item.Asin, item.Name!, item.Range.First, item.Range.Last))
             .ToList();
 
         var publication = Text(product, "publication_name");
