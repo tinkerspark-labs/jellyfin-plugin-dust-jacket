@@ -111,6 +111,14 @@
                 </div>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
+                        <input id="UseSourceTitle" name="UseSourceTitle" type="checkbox" is="emby-checkbox" />
+                        <span>Use the book's title from the source (off by default)</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">A title usually comes from the file name. When ticked, the source's title is offered to Jellyfin,
+                        which applies it only when you refresh with "Replace all metadata" (set the option above to Replace too). A title you locked in Jellyfin is kept.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
                         <input id="UseAudible" name="UseAudible" type="checkbox" is="emby-checkbox" />
                         <span>Use Audible's catalogue (on by default, read the note)</span>
                     </label>
@@ -284,6 +292,7 @@
                     page.querySelector('#CreateSeriesCollections').checked = config.CreateSeriesCollections !== false;
                     page.querySelector('#UseSidecarFiles').checked = config.UseSidecarFiles !== false;
                     page.querySelector('#UseAudible').checked = config.UseAudible !== false;
+                    page.querySelector('#UseSourceTitle').checked = config.UseSourceTitle === true;
                     Dashboard.hideLoadingMsg();
                 });
             });
@@ -300,6 +309,7 @@
                     config.CreateSeriesCollections = page.querySelector('#CreateSeriesCollections').checked;
                     config.UseSidecarFiles = page.querySelector('#UseSidecarFiles').checked;
                     config.UseAudible = page.querySelector('#UseAudible').checked;
+                    config.UseSourceTitle = page.querySelector('#UseSourceTitle').checked;
                     ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
             });

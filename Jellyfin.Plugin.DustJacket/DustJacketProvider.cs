@@ -81,6 +81,11 @@ public class DustJacketProvider : IRemoteMetadataProvider<AudioBook, SongInfo>, 
             Studios = mapped.Studios.ToArray(),
             CommunityRating = mapped.CommunityRating,
         };
+        if (config?.UseSourceTitle == true && !string.IsNullOrWhiteSpace(book.Title))
+        {
+            item.Name = book.Title;
+        }
+
         if (mapped.Asin is not null)
         {
             item.SetProviderId(AudibleProviderId, mapped.Asin);

@@ -15,6 +15,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Whether values a book already has are kept (the default) or replaced by the source's.</summary>
     public OverwritePolicy OverwritePolicy { get; set; } = OverwritePolicy.FillEmptyOnly;
 
+    /// <summary>
+    /// Whether the book's title is set from the source's. Off by default, because a title comes from the file name. Jellyfin applies a
+    /// title from a provider only on "Replace all metadata", and never to a locked title.
+    /// </summary>
+    public bool UseSourceTitle { get; set; }
+
     /// <summary>Fields the plugin never touches, not even to fill them (names in <see cref="ProtectedFields"/>).</summary>
     public string[] ProtectedFields { get; set; } = Array.Empty<string>();
 

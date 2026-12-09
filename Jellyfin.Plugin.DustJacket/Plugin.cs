@@ -26,6 +26,10 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         yield return new PluginPageInfo
         {
             Name = "DustJacket",
+            DisplayName = "Dust Jacket",
+            EnableInMainMenu = true,
+            MenuSection = "server",
+            MenuIcon = "menu_book",
             EmbeddedResourcePath = GetType().Namespace + ".Configuration.configPage.html",
         };
     }

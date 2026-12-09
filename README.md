@@ -110,6 +110,7 @@ Series collections are updated after each library scan, or from Dashboard, **Sch
 | Audible region (choose the store you buy from) | **Australia** |
 | When a book already has a value | Keep it and only fill what is empty |
 | Fields to never touch (series, description, year, genres, authors, narrators, publisher, rating, cover) | None ticked |
+| Use the book's title from the source (applied on "Replace all metadata" only) | Off |
 | Use `metadata.json` files next to books | On |
 | Use Audible's catalogue | **On** |
 | Keep one collection per series | On |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.0 (2026-12-09)
+
+A settings entry in the admin menu, and an option to use the source's title.
+
+- Dust Jacket now has its own entry in the left-hand menu of the admin area, so the settings and statistics are one click away.
+- New tick box "Use the book's title from the source", off by default. A title usually comes from the file name. When ticked, Jellyfin applies the source's title when you refresh with "Replace all metadata" (and the option above is set to Replace). A title you locked is kept.
+
 ## 0.2.0.0 (2026-12-08)
 
 Fields you can protect, and books that cover a range of a series.
