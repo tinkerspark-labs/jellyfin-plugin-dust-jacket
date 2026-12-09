@@ -170,6 +170,31 @@ public class BookLookupTests
             RuntimeMinutes = minutes,
         };
 
+    private const string NoResults = "{\"products\":[],\"total_results\":0}";
+
+    [Fact]
+    public async Task A_search_that_finds_nothing_is_repeated_once_without_bracketed_phrases()
+    {
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, NoResults).Reply(HttpStatusCode.OK, AudibleSearch).Reply(HttpStatusCode.OK, AudnexusJson));
+        var query = SearchQuery() with { Name = "Searchable Tale (A Full Cast Production) (Unabridged)" };
+
+        var book = await s.Lookup.FindAsync(query, CancellationToken.None);
+
+        Assert.NotNull(book);
+        Assert.Contains("Full%20Cast", s.Handler.Requests[0].RequestUri!.Query);
+        Assert.Contains("title=Searchable%20Tale&", s.Handler.Requests[1].RequestUri!.Query);
+        Assert.Contains("/books/B0TESTSHRT", s.Handler.Requests[2].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task A_search_that_finds_nothing_for_a_title_without_brackets_is_not_repeated()
+    {
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, NoResults));
+
+        Assert.Null(await s.Lookup.FindAsync(SearchQuery(), CancellationToken.None));
+        Assert.Single(s.Handler.Requests);
+    }
+
     [Fact]
     public async Task A_book_without_an_asin_is_found_by_title_and_author_and_then_looked_up()
     {

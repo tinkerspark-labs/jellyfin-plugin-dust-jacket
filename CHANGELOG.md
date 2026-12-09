@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2.0 (2026-12-09)
+
+Better matching for books without an ASIN.
+
+- When Audible's search finds nothing for a title, the plugin now searches once more with the bracketed phrases removed, such as "(A Full Cast Production)" or "(Dramatized Adaptation)". Audible's own titles usually leave them out, so these books were never matched. A match still needs exactly one edition with the same author, narrator and running time.
+
 ## 0.2.1.0 (2026-12-09)
 
 A settings entry in the admin menu, and an option to use the source's title.

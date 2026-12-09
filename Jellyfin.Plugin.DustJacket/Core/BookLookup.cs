@@ -114,6 +114,13 @@ public sealed class BookLookup
         }
 
         var result = await audible.SearchAsync(title, author, cancellationToken).ConfigureAwait(false);
+        if (result is { TotalResults: 0 } && AudibleMatcher.WithoutBrackets(title) is { } shorter)
+        {
+            // Audible finds nothing for a title with a phrase such as "(A Full Cast Production)"; ask again without it, once.
+            title = shorter;
+            result = await audible.SearchAsync(title, author, cancellationToken).ConfigureAwait(false);
+        }
+
         return result is null ? null : AudibleMatcher.Match(new MatchQuery(title, authors, narrators, query.RuntimeMinutes), result);
     }
 

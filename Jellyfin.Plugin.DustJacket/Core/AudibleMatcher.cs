@@ -21,6 +21,18 @@ public static class AudibleMatcher
     /// <summary>A role after an author's name, such as "Name - translator": such an entry is not the author.</summary>
     private static readonly Regex RoleSuffix = new(@"\s[-–—]\s", RegexOptions.CultureInvariant);
 
+    private static readonly Regex Brackets = new(@"\s*[(\[][^()\[\]]*[)\]]", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The title without its bracketed phrases, such as "(A Full Cast Production)" or "(Dramatized Adaptation)", which file names carry
+    /// and Audible's own title usually does not. Null when nothing is left or nothing was removed.
+    /// </summary>
+    public static string? WithoutBrackets(string title)
+    {
+        var plain = Regex.Replace(Brackets.Replace(title, string.Empty), @"\s+", " ", RegexOptions.CultureInvariant).Trim();
+        return plain.Length == 0 || plain == title.Trim() ? null : plain;
+    }
+
     public static bool IsRoleEntry(string name) => RoleSuffix.IsMatch(name);
 
     public static string? Match(MatchQuery query, AudibleSearchResult result)
