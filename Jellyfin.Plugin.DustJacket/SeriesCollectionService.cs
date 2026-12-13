@@ -120,17 +120,13 @@ public class SeriesCollectionService
 
     private async Task<bool> FixConflictingTagsAsync(AudioBook book, CancellationToken cancellationToken)
     {
-        // A book the user locked (or whose tags they locked) is left as it is.
-        if (book.IsLocked || book.LockedFields.Contains(MetadataField.Tags) || !SeriesTags.HasConflicts(book.Tags))
+        // A book the user locked (or whose tags they locked) is left as it is, and so is every book when the series is never to be touched.
+        if (ProtectedFields.Includes(Plugin.Instance?.Configuration.ProtectedFields, ProtectedFields.Series) || book.IsLocked || book.LockedFields.Contains(MetadataField.Tags) || !SeriesTags.HasConflicts(book.Tags))
         {
             return false;
         }
 
-        var query = new BookQuery(
-            book.GetProviderId("Audible"), book.Name, book.Album, book.Path, Plugin.Instance?.Configuration.UseSidecarFiles ?? true)
-        {
-            UseAudible = Plugin.Instance?.Configuration.UseAudible ?? false,
-        };
+        var query = Plugin.Query(book.GetProviderId(LibrarySnapshotReader.AudibleProviderId), book.Name, book.Album, book.Path);
         var found = await _lookup.FindAsync(query, cancellationToken).ConfigureAwait(false);
         if (found is null)
         {

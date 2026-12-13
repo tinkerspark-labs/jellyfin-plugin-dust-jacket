@@ -1,4 +1,5 @@
 using Jellyfin.Plugin.DustJacket.Configuration;
+using Jellyfin.Plugin.DustJacket.Core;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
@@ -20,6 +21,13 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override string Name => "Dust Jacket";
 
     public override Guid Id => Guid.Parse("45f5cbd2-66a2-483a-82e1-3d017459e2da");
+
+    /// <summary>A lookup request with the source settings as they are now.</summary>
+    public static BookQuery Query(string? providerId, string? name, string? album, string? path)
+    {
+        var config = Instance?.Configuration ?? new PluginConfiguration();
+        return new BookQuery(providerId, name, album, path, config.UseSidecarFiles) { UseAudible = config.UseAudible };
+    }
 
     public IEnumerable<PluginPageInfo> GetPages()
     {

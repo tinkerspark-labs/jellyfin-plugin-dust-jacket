@@ -6,3 +6,4 @@ test-server/
 dist/
 try-server*/
 .public-*.json
+dust-jacket-public/

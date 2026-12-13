@@ -33,17 +33,14 @@ public class AudiobookImageProvider : IRemoteImageProvider, IHasOrder
 
     public async Task<IEnumerable<RemoteImageInfo>> GetImages(BaseItem item, CancellationToken cancellationToken)
     {
-        if (Plugin.Instance?.Configuration.ProtectedFields.Contains(ProtectedFields.Cover, StringComparer.OrdinalIgnoreCase) == true)
+        if (ProtectedFields.Includes(Plugin.Instance?.Configuration.ProtectedFields, ProtectedFields.Cover))
         {
             return Array.Empty<RemoteImageInfo>();
         }
 
         // The metadata provider has already stored the ASIN, so no search is needed here; Audible is only a fallback.
-        var query = new BookQuery(
-            item.GetProviderId("Audible"), item.Name, (item as AudioBook)?.Album, item.Path, Plugin.Instance?.Configuration.UseSidecarFiles ?? true)
-        {
-            UseAudible = Plugin.Instance?.Configuration.UseAudible ?? false,
-        };
+        var query = Plugin.Query(
+            item.GetProviderId(LibrarySnapshotReader.AudibleProviderId), item.Name, (item as AudioBook)?.Album, item.Path);
         var book = await _lookup.FindAsync(query, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(book?.ImageUrl))
         {

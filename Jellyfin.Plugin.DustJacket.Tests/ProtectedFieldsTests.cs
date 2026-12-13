@@ -9,7 +9,7 @@ public class ProtectedFieldsTests
         "B0TESTAAAA", 4, "Test Saga", 4m, SeriesTags.Build(new SeriesRef("Test Saga", 4m)), "New text", 2001,
         new[] { "Fantasy" },
         new[] { new PersonRef("New Author", PersonRole.Author), new PersonRef("New Narrator", PersonRole.Narrator) },
-        "https://example.invalid/cover.jpg", new[] { "New Publisher" }, 9.0f);
+        new[] { "New Publisher" }, 9.0f);
 
     private static readonly ExistingValues Existing = new(
         2, 1999, null, Array.Empty<string>(), new[] { "mine" },

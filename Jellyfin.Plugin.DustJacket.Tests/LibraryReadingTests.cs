@@ -15,7 +15,7 @@ public class LibraryReadingTests
     {
         var people = new[] { new PersonRef("Writer", PersonRole.Author), new PersonRef("Reader", PersonRole.Narrator) };
         var tags = new[] { "Series: Saga", "Series Position: 2" };
-        var answer = new MappedMetadata("B0TESTAAAA", 2, "Saga", 2m, tags, "Text", 2000, new[] { "G" }, people, null, new[] { "P" }, 9f);
+        var answer = new MappedMetadata("B0TESTAAAA", 2, "Saga", 2m, tags, "Text", 2000, new[] { "G" }, people, new[] { "P" }, 9f);
 
         var onBook = BookSnapshot.From("B0TESTAAAA", Values(2, tags, people), null);
 

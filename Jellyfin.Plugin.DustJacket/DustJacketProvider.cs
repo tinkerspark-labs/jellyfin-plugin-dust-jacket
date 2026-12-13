@@ -48,10 +48,8 @@ public class DustJacketProvider : IRemoteMetadataProvider<AudioBook, SongInfo>, 
         var config = Plugin.Instance?.Configuration;
         var existing = _reader.Values(existingItem);
         var authors = Names(existing, PersonRole.Author);
-        var query = new BookQuery(
-            providerId ?? existingItem?.GetProviderId(AudibleProviderId), info.Name, info.Album, info.Path, config?.UseSidecarFiles ?? true)
+        var query = Plugin.Query(providerId ?? existingItem?.GetProviderId(AudibleProviderId), info.Name, info.Album, info.Path) with
         {
-            UseAudible = config?.UseAudible ?? false,
             Authors = authors.Count > 0 ? authors : (info.AlbumArtists.Count > 0 ? info.AlbumArtists : info.Artists).ToList(),
             Narrators = Names(existing, PersonRole.Narrator),
             RuntimeMinutes = existingItem?.RunTimeTicks is { } ticks ? (int)Math.Round(TimeSpan.FromTicks(ticks).TotalMinutes) : null,

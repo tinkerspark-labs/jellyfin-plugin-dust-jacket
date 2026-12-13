@@ -3,35 +3,10 @@ using System.Text.RegularExpressions;
 
 namespace Jellyfin.Plugin.DustJacket.Core;
 
-/// <summary>Turns series text such as "Test Saga #3" into a name and a position.</summary>
+/// <summary>Reads a book's place in a series: one number, or a range for a collection. Words are never guessed.</summary>
 public static class SeriesTextParser
 {
-    private static readonly Regex Spaces = new(@"\s+", RegexOptions.CultureInvariant);
-
-    private static readonly Regex NameAndNumber = new(@"^(?<name>.+?)\s+#(?<number>\d+(\.\d+)?)(?:\s*[-–—]\s*(?<end>\d+(\.\d+)?))?$", RegexOptions.CultureInvariant);
-
-    private static readonly Regex OnlyANumber = new(@"^#\s*\d+(\.\d+)?$", RegexOptions.CultureInvariant);
-
     private static readonly Regex PlainNumber = new(@"^\d+(\.\d+)?$", RegexOptions.CultureInvariant);
-
-    public static SeriesRef? Parse(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        var clean = Spaces.Replace(text.Trim(), " ");
-        if (OnlyANumber.IsMatch(clean))
-        {
-            return null;
-        }
-
-        var match = NameAndNumber.Match(clean);
-        return match.Success
-            ? new SeriesRef(match.Groups["name"].Value, ParsePosition(match.Groups["number"].Value), ParseEnd(match.Groups["number"].Value, match.Groups["end"].Value))
-            : new SeriesRef(clean, null);
-    }
 
     private static readonly Regex Range = new(@"^(?<first>\d+(\.\d+)?)\s*[-–—]\s*(?<last>\d+(\.\d+)?)$", RegexOptions.CultureInvariant);
 

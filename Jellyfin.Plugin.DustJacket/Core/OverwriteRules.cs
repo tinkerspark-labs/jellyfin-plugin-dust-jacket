@@ -49,7 +49,6 @@ public static class OverwriteRules
             replace ? incoming.ProductionYear ?? existing.ProductionYear : existing.ProductionYear ?? incoming.ProductionYear,
             replace ? (incoming.Genres.Count > 0 ? incoming.Genres : existing.Genres) : Union(existing.Genres, incoming.Genres),
             replace ? (incoming.People.Count > 0 ? incoming.People : existing.People) : MergePeople(existing.People, incoming.People),
-            incoming.ImageUrl,
             PickNames(existing.Studios, incoming.Studios, replace),
             replace ? incoming.CommunityRating ?? existing.CommunityRating : existing.CommunityRating ?? incoming.CommunityRating,
             writeSeries ? incoming.SeriesPositionEnd : null);

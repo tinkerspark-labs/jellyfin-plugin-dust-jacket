@@ -19,7 +19,6 @@ public sealed record MappedMetadata(
     int? ProductionYear,
     IReadOnlyList<string> Genres,
     IReadOnlyList<PersonRef> People,
-    string? ImageUrl,
     IReadOnlyList<string> Studios,
     float? CommunityRating,
     decimal? SeriesPositionEnd = null);
@@ -46,7 +45,6 @@ public static class MetadataMapper
             book.ReleaseYear,
             Names(book.Genres),
             people,
-            book.ImageUrl,
             Names(new[] { book.Publisher ?? string.Empty }),
             book.Rating is { } stars ? (float)Math.Round(stars * 2m, 1, MidpointRounding.AwayFromZero) : null,
             series?.PositionEnd);

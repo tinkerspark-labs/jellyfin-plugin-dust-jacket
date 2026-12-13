@@ -8,7 +8,7 @@ public sealed class AudibleClientOptions
 
     public string Region { get; init; } = AudibleRegions.Default;
 
-    public string UserAgent { get; init; } = "JellyfinDustJacket/0.1 (+https://github.com/tinkerspark-labs/jellyfin-plugin-dust-jacket)";
+    public string UserAgent { get; init; } = PoliteGet.UserAgent;
 
     public int MaxRetries { get; init; } = 2;
 

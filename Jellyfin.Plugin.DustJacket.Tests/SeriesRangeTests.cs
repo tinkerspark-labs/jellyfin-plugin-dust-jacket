@@ -29,14 +29,6 @@ public class SeriesRangeTests
     public void Anything_else_gives_no_position(string? text) => Assert.Equal((null, null), SeriesTextParser.ParseRange(text));
 
     [Fact]
-    public void Series_text_with_a_range_keeps_both_ends()
-    {
-        var series = SeriesTextParser.Parse("Test Saga #1-3");
-
-        Assert.Equal(new SeriesRef("Test Saga", 1m, 3m), series);
-    }
-
-    [Fact]
     public void A_collection_writes_the_first_position_and_an_end_tag()
     {
         var tags = SeriesTags.Build(new SeriesRef("Test Saga", 1m, 3m));

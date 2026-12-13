@@ -16,6 +16,9 @@ public static class ProtectedFields
     public const string Rating = "Rating";
     public const string Cover = "Cover";
 
+    public static bool Includes(IReadOnlyCollection<string>? protect, string field)
+        => protect?.Contains(field, StringComparer.OrdinalIgnoreCase) == true;
+
     /// <summary>Returns the answer with every protected field set back to what the book has. Names it does not know are ignored.</summary>
     public static MappedMetadata Apply(MappedMetadata answer, ExistingValues existing, IReadOnlyCollection<string>? protect)
     {
@@ -24,7 +27,7 @@ public static class ProtectedFields
             return answer;
         }
 
-        bool Has(string field) => protect.Contains(field, StringComparer.OrdinalIgnoreCase);
+        bool Has(string field) => Includes(protect, field);
         var people = answer.People.Where(p => !Has(p.Role == PersonRole.Author ? Authors : Narrators))
             .Concat(existing.People.Where(p => Has(p.Role == PersonRole.Author ? Authors : Narrators)))
             .OrderBy(p => p.Role)

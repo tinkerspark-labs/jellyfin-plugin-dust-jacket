@@ -42,7 +42,6 @@ public class MetadataMapperTests
         Assert.Equal("A short plain description.", mapped.Overview);
         Assert.Equal(2001, mapped.ProductionYear);
         Assert.Equal(new[] { "Fantasy" }, mapped.Genres);
-        Assert.Equal("https://example.invalid/cover.jpg", mapped.ImageUrl);
     }
 
     [Fact]

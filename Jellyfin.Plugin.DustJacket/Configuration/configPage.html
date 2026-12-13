@@ -32,14 +32,13 @@
                 <div class="dj-report"></div>
                 <button is="emby-button" type="button" class="raised emby-button dj-update"><span>Update figures</span></button>
             </section>
-            <p class="fieldDescription">Nothing changing? For each audiobook library, tick <b>Dust Jacket</b> under Metadata downloaders and Image fetchers
-                (Dashboard, Libraries, Manage library), then refresh with "Search for missing metadata". Jellyfin does not tick it for you.</p>
             <h3>Settings</h3>
             <p>Looks audiobooks up by their Audible ASIN through Audnexus and adds series, book number, narrators, summary, year, genres,
                 publisher, rating and cover. The ASIN is read from the book's own id, a metadata.json file, or text such as [B0XXXXXXXX]
                 in its title, album, file name or folder name. Changes apply to the next lookup, with no restart.</p>
-            <p><strong>Check it is on for each audiobook library:</strong> Dashboard, Libraries, open the library's menu, Manage library, and tick Dust Jacket
-                under both Metadata downloaders and Image fetchers for audiobooks (Jellyfin may label those lists TypeOptionPluralAudioBook). Then refresh the library's metadata.</p>
+            <p><strong>Nothing changing? Check it is on for each audiobook library:</strong> Dashboard, Libraries, open the library's menu, Manage library,
+                and tick Dust Jacket under both Metadata downloaders and Image fetchers for audiobooks (Jellyfin may label those lists
+                TypeOptionPluralAudioBook). Then refresh with "Search for missing metadata". Jellyfin does not tick it for you.</p>
             <form id="DustJacketForm">
                 <div class="inputContainer">
                     <label class="inputLabel inputLabelUnfocused" for="AudnexusBaseUrl">Audnexus address</label>

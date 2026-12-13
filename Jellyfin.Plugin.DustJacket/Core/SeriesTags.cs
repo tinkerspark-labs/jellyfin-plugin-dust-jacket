@@ -36,36 +36,22 @@ public static class SeriesTags
     private static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
 
     /// <summary>The last book's number of a collection from the first clean end tag, or null.</summary>
-    public static decimal? ReadPositionEnd(IEnumerable<string> tags)
-    {
-        foreach (var tag in tags.Select(tag => tag.Trim()).Where(tag => tag.StartsWith(EndPrefix.TrimEnd(), StringComparison.Ordinal)))
-        {
-            if (SeriesTextParser.ParsePosition(tag[EndPrefix.TrimEnd().Length..]) is { } end)
-            {
-                return end;
-            }
-        }
-
-        return null;
-    }
+    public static decimal? ReadPositionEnd(IEnumerable<string> tags) => Read(tags, EndPrefix);
 
     /// <summary>The exact position from the first clean position tag, or null.</summary>
-    public static decimal? ReadPosition(IEnumerable<string> tags)
-    {
-        foreach (var tag in tags)
-        {
-            var trimmed = tag.Trim();
-            if (trimmed.StartsWith(PositionPrefix.TrimEnd(), StringComparison.Ordinal))
-            {
-                var position = SeriesTextParser.ParsePosition(trimmed[PositionPrefix.TrimEnd().Length..]);
-                if (position is not null)
-                {
-                    return position;
-                }
-            }
-        }
+    public static decimal? ReadPosition(IEnumerable<string> tags) => Read(tags, PositionPrefix);
 
-        return null;
+    private static decimal? Read(IEnumerable<string> tags, string prefix)
+        => tags.Select(tag => SeriesTextParser.ParsePosition(Value(tag, prefix))).FirstOrDefault(number => number is not null);
+
+    /// <summary>
+    /// What follows the prefix, or null for another tag. The prefix includes its space: "Series:Name" is the user's own tag, which
+    /// <see cref="Replace"/> keeps, so it must never be read as the plugin's.
+    /// </summary>
+    private static string? Value(string tag, string prefix)
+    {
+        var trimmed = tag.TrimStart();
+        return trimmed.StartsWith(prefix, StringComparison.Ordinal) ? trimmed[prefix.Length..].Trim() : null;
     }
 
     public static bool IsPluginTag(string tag)
@@ -84,24 +70,24 @@ public static class SeriesTags
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var positions = new HashSet<decimal>();
         var ends = new HashSet<decimal>();
-        foreach (var tag in tags.Select(tag => tag.Trim()))
+        foreach (var tag in tags)
         {
-            if (tag.StartsWith(NamePrefix.TrimEnd(), StringComparison.Ordinal))
+            if (Value(tag, NamePrefix) is { } name)
             {
-                names.Add(tag[NamePrefix.TrimEnd().Length..].Trim());
+                names.Add(name);
             }
-            else if (tag.StartsWith(PositionPrefix.TrimEnd(), StringComparison.Ordinal))
+            else if (Value(tag, PositionPrefix) is { } first)
             {
-                if (ReadPosition(new[] { tag }) is not { } position)
+                if (SeriesTextParser.ParsePosition(first) is not { } position)
                 {
                     return true;
                 }
 
                 positions.Add(position);
             }
-            else if (tag.StartsWith(EndPrefix.TrimEnd(), StringComparison.Ordinal))
+            else if (Value(tag, EndPrefix) is { } last)
             {
-                if (ReadPositionEnd(new[] { tag }) is not { } end)
+                if (SeriesTextParser.ParsePosition(last) is not { } end)
                 {
                     return true;
                 }

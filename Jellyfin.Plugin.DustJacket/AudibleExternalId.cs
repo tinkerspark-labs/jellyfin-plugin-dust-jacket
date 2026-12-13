@@ -10,7 +10,7 @@ public class AudibleExternalId : IExternalId
 {
     public string ProviderName => "Audible";
 
-    public string Key => "Audible";
+    public string Key => LibrarySnapshotReader.AudibleProviderId;
 
     public ExternalIdMediaType? Type => null;
 

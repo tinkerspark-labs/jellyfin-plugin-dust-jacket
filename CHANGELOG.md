@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.3.0 (2026-12-13)
+
+Two fixes to series tags, and tidying.
+
+- With "Series" ticked under "Never touch these fields", the tidy-up after a library scan now leaves a book's series tags alone. It used to rewrite them when they disagreed with each other.
+- A tag typed without the space, such as "Series:Name", is now treated as your own tag. It was seen as a clash that could never be cleared, so the book was rewritten after every scan.
+- The plugin now tells Audnexus and Audible which version it is.
+- The settings page says once, not twice, to tick Dust Jacket for each audiobook library.
+
 ## 0.2.2.0 (2026-12-09)
 
 Better matching for books without an ASIN.

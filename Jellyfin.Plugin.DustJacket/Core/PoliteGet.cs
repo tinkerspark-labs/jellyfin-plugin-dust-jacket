@@ -14,6 +14,10 @@ public sealed record HttpAnswer(HttpStatusCode? Status, string Body, string? Fai
 /// </summary>
 public static class PoliteGet
 {
+    /// <summary>Who the plugin says it is to every service, with the version that is running.</summary>
+    public static readonly string UserAgent = "JellyfinDustJacket/" + typeof(PoliteGet).Assembly.GetName().Version!.ToString(3)
+        + " (+https://github.com/tinkerspark-labs/jellyfin-plugin-dust-jacket)";
+
     public static async Task<HttpAnswer> SendAsync(
         HttpClient http,
         string url,

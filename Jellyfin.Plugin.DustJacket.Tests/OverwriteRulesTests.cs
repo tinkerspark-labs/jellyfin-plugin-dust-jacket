@@ -27,7 +27,6 @@ public class OverwriteRulesTests
             year,
             genres ?? new[] { "Fantasy" },
             people ?? new[] { new PersonRef("Incoming Author", PersonRole.Author), new PersonRef("Incoming Narrator", PersonRole.Narrator) },
-            "https://example.invalid/cover.jpg",
             studios ?? new[] { "Incoming Publisher" },
             rating);
     }
@@ -243,11 +242,10 @@ public class OverwriteRulesTests
     }
 
     [Fact]
-    public void The_asin_and_cover_always_come_from_the_source()
+    public void The_asin_always_comes_from_the_source()
     {
         var result = OverwriteRules.Apply(Incoming(), Existing(overview: "x"), OverwritePolicy.FillEmptyOnly);
 
         Assert.Equal("B0TESTAAAA", result.Asin);
-        Assert.Equal("https://example.invalid/cover.jpg", result.ImageUrl);
     }
 }
