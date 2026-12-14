@@ -56,15 +56,10 @@ public class ProvenanceTests
         Assert.Equal(DataSource.YourFiles, BookCombiner.Combine(file, audnexus).Origins[BookDetail.Series]);
     }
 
-    private static readonly string AudnexusJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-book-standalone.json"));
-    private static readonly string AudibleSearch = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-search.json"));
-    private static readonly string AudibleProduct = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-product.json"));
+    private static readonly string AudnexusJson = Fixtures.Read("audnexus-book-standalone.json");
+    private static readonly string AudibleSearch = Fixtures.Read("audible-search.json");
+    private static readonly string AudibleProduct = Fixtures.Read("audible-product.json");
     private static readonly string BookPath = Path.Combine("media", "Author", "Book", "Book.m4b");
-
-    private sealed class NoLimit : IRateLimiter
-    {
-        public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    }
 
     private static (BookLookup Lookup, FakeHandler Handler) Make(Action<FakeHandler> script, string? sidecar = null)
     {

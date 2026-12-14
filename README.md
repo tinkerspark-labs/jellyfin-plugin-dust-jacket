@@ -62,7 +62,7 @@ works.
 
 It is not an official public service, and Audible's License Agreement excludes collecting product listings and descriptions and using
 robots or data-gathering tools. **It is on by default: untick it in the settings if you do not accept that.** Field by field your
-own file wins, then Audnexus, then Audible, and Audible is only asked when something is still missing. When it searches for a book
+own file wins, then Audnexus, then Audible, and Audible is only asked when something is still missing, including a series or its book number (so a standalone book costs one Audible request). When it searches for a book
 without an ASIN, it writes nothing unless **exactly one** edition fits the title and author, plus the narrator and running time where
 they are known.
 

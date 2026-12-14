@@ -5,7 +5,8 @@ namespace Jellyfin.Plugin.DustJacket.Core;
 /// <summary>
 /// The tags the plugin writes to carry a series to apps: <c>Series: &lt;name&gt;</c> for grouping and
 /// <c>Series Position: &lt;number&gt;</c> for the exact place, which keeps half-books such as 3.5 that the whole-number
-/// index cannot hold. Tags that start with either prefix are treated as the plugin's own.
+/// index cannot hold. A collection of several books also gets
+/// <see cref="EndPrefix"/>. Tags that start with one of the three prefixes are treated as the plugin's own.
 /// </summary>
 public static class SeriesTags
 {

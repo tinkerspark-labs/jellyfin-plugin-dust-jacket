@@ -45,23 +45,23 @@ public static class SidecarParser
 
     private static SourceBook? Read(Func<string, JsonElement?> get)
     {
-        var asin = Text(get("asin"));
+        var asin = JsonText.Of(get("asin"));
         var series = Names(get("series")).Select(ReadSeries).Where(entry => entry is not null).Select(entry => entry!).ToList();
 
         var book = new SourceBook(
             AsinResolver.IsAsin(asin) ? asin : null,
-            Text(get("title")),
+            JsonText.Of(get("title")),
             Names(get("authors")),
             Names(get("narrators")),
-            Text(get("description")),
+            JsonText.Of(get("description")),
             Year(get("publishedYear"), get("publishedDate")),
-            Text(get("isbn")),
-            Text(get("language")),
+            JsonText.Of(get("isbn")),
+            JsonText.Of(get("language")),
             null,
             Names(get("genres")),
             series.Count > 0 ? series[0] : null,
             series.Count > 1 ? series[1] : null,
-            Text(get("publisher")),
+            JsonText.Of(get("publisher")),
             null);
 
         var empty = book.Asin is null && book.Title is null && book.Description is null && book.ReleaseYear is null && book.Isbn is null
@@ -69,21 +69,10 @@ public static class SidecarParser
         return empty ? null : book;
     }
 
-    private static string? Text(JsonElement? element)
-    {
-        if (element is not { ValueKind: JsonValueKind.String } value)
-        {
-            return null;
-        }
-
-        var text = value.GetString()?.Trim();
-        return string.IsNullOrEmpty(text) ? null : text;
-    }
-
     private static List<string> Names(JsonElement? element)
         => element is { ValueKind: JsonValueKind.Array } list
             ? list.EnumerateArray()
-                .Select(item => Text(item))
+                .Select(item => JsonText.Of(item))
                 .Where(name => name is not null)
                 .Select(name => name!)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -100,13 +89,13 @@ public static class SidecarParser
 
     private static int? Year(JsonElement? publishedYear, JsonElement? publishedDate)
     {
-        var yearText = publishedYear is { ValueKind: JsonValueKind.Number } number ? number.GetRawText() : Text(publishedYear);
+        var yearText = publishedYear is { ValueKind: JsonValueKind.Number } number ? number.GetRawText() : JsonText.Of(publishedYear);
         if (int.TryParse(yearText, NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year is > 0 and <= 9999)
         {
             return year;
         }
 
-        var match = LeadingYear.Match(Text(publishedDate) ?? string.Empty);
+        var match = LeadingYear.Match(JsonText.Of(publishedDate) ?? string.Empty);
         return match.Success && int.Parse(match.Value, CultureInfo.InvariantCulture) is var fromDate and > 0 ? fromDate : null;
     }
 }

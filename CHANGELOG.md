@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3.1 (2026-12-14)
+
+A fix for books that came out with no series.
+
+- Audible is now asked for a book's series, or its number in the series, when Audnexus has none. With Audible's catalogue on, a book that is in no series costs one Audible request.
+- Tidying inside the plugin, with no change in behaviour.
+
 ## 0.2.3.0 (2026-12-13)
 
 Two fixes to series tags, and tidying.

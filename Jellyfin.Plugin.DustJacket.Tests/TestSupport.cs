@@ -1,7 +1,18 @@
 using System.Net;
 using System.Text;
+using Jellyfin.Plugin.DustJacket.Core;
 
 namespace Jellyfin.Plugin.DustJacket.Tests;
+
+internal static class Fixtures
+{
+    public static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
+}
+
+internal sealed class NoLimit : IRateLimiter
+{
+    public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
 
 /// <summary>A clock whose delays take no real time: a delay just moves the clock forward and is recorded.</summary>
 internal sealed class FakeClock

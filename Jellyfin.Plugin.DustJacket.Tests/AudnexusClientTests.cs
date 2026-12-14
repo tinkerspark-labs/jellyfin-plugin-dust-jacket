@@ -7,9 +7,9 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class AudnexusClientTests
 {
-    private static readonly string BookJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-book-series.json"));
-    private static readonly string NotFoundJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-error-region.json"));
-    private static readonly string RateLimitJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-error-ratelimit.json"));
+    private static readonly string BookJson = Fixtures.Read("audnexus-book-series.json");
+    private static readonly string NotFoundJson = Fixtures.Read("audnexus-error-region.json");
+    private static readonly string RateLimitJson = Fixtures.Read("audnexus-error-ratelimit.json");
 
     private sealed class CountingLimiter : IRateLimiter
     {
@@ -163,7 +163,7 @@ public class AudnexusClientTests
     [Fact]
     public async Task A_server_error_is_retried_with_a_growing_pause()
     {
-        var options = new AudnexusClientOptions { ServerErrorBackoff = TimeSpan.FromSeconds(2), MaxRetries = 2 };
+        var options = new AudnexusClientOptions { Backoff = TimeSpan.FromSeconds(2), MaxRetries = 2 };
         var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}").Reply(HttpStatusCode.BadGateway, "{}").Reply(HttpStatusCode.OK, BookJson), options);
 
         var result = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);

@@ -59,9 +59,7 @@ public class StatisticsService
                 && LibrarySnapshotReader.CoverModified(item) is { } modified
                 && CoverCredit.IsSaved(waiting, modified))
             {
-                var snapshot = BookSnapshot.Of(
-                    null, null, Array.Empty<string>(), Array.Empty<string>(), null, null, Array.Empty<string>(), Array.Empty<string>(), null,
-                    LibrarySnapshotReader.CoverVersion(item));
+                var snapshot = BookSnapshot.Of(coverPrint: LibrarySnapshotReader.CoverVersion(item));
                 _credits.Seal(id, BookDetail.Cover, snapshot.Prints[BookDetail.Cover]);
             }
             else if (CoverCredit.IsTooLate(waiting, DateTimeOffset.UtcNow))

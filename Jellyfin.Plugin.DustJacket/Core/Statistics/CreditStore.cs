@@ -153,7 +153,7 @@ public sealed class CreditStore
         }
     }
 
-    /// <summary>Writes the record if it changed: to a temporary file first, which then replaces the old one.</summary>
+    /// <summary>Writes the record if it changed.</summary>
     public void Flush()
     {
         lock (_writing)
@@ -177,9 +177,7 @@ public sealed class CreditStore
 
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-                File.WriteAllText(_path + ".tmp", text);
-                File.Move(_path + ".tmp", _path, true);
+                AtomicFile.WriteText(_path, text);
                 _saveFailed = false;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)

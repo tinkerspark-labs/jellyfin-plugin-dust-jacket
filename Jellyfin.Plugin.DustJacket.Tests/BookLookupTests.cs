@@ -6,15 +6,10 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class BookLookupTests
 {
-    private static readonly string AudnexusJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-book-series.json"));
-    private static readonly string SidecarJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sidecar-full.json"));
+    private static readonly string AudnexusJson = Fixtures.Read("audnexus-book-series.json");
+    private static readonly string SidecarJson = Fixtures.Read("sidecar-full.json");
     private static readonly string BookPath = Path.Combine("media", "Author", "Book", "Book.m4b");
     private static readonly string SidecarPath = Path.Combine("media", "Author", "Book", "metadata.json");
-
-    private sealed class NoLimit : IRateLimiter
-    {
-        public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    }
 
     private sealed record Setup(BookLookup Lookup, FakeHandler Handler, List<string> Reads);
 
@@ -144,8 +139,8 @@ public class BookLookupTests
         Assert.Empty(s.Reads);
     }
 
-    private static readonly string AudibleProduct = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-product.json"));
-    private static readonly string AudibleSearch = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-search.json"));
+    private static readonly string AudibleProduct = Fixtures.Read("audible-product.json");
+    private static readonly string AudibleSearch = Fixtures.Read("audible-search.json");
 
     private static Setup MakeWithAudible(Action<FakeHandler>? script = null, string? sidecar = null)
     {
@@ -255,7 +250,7 @@ public class BookLookupTests
         Assert.Single(s.Handler.Requests);
     }
 
-    private static readonly string StandaloneJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audnexus-book-standalone.json"));
+    private static readonly string StandaloneJson = Fixtures.Read("audnexus-book-standalone.json");
 
     private static BookQuery WithId(bool useAudible = true) => new("B0TESTBBBB", "Name", null, BookPath, true) { UseAudible = useAudible };
 
@@ -276,16 +271,41 @@ public class BookLookupTests
         Assert.Equal(2, s.Handler.Requests.Count);
     }
 
+    // Complete in every other way, so only the series can be the reason to ask Audible.
+    private static readonly string NoSeriesJson = string.Join("\n", AudnexusJson.Split('\n').Where(line => !line.Contains("\"series")));
+
     [Fact]
-    public async Task Audible_is_not_asked_for_a_complete_book_that_is_in_no_series()
+    public async Task Audible_is_asked_for_the_series_audnexus_does_not_have()
     {
-        var noSeries = string.Join("\n", AudnexusJson.Split('\n').Where(line => !line.Contains("\"series")));
-        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, noSeries));
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, NoSeriesJson).Reply(HttpStatusCode.OK, AudibleProduct));
+
+        var book = await s.Lookup.FindAsync(WithId(), CancellationToken.None);
+
+        Assert.Equal("Test Saga", book!.SeriesPrimary!.Name);
+        Assert.Equal(2, s.Handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_book_neither_service_puts_in_a_series_stays_without_one()
+    {
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, NoSeriesJson).Reply(HttpStatusCode.OK, """{"product":{"asin":"B0TESTBBBB"}}"""));
 
         var book = await s.Lookup.FindAsync(WithId(), CancellationToken.None);
 
         Assert.Null(book!.SeriesPrimary);
-        Assert.Single(s.Handler.Requests);
+        Assert.Equal("Test Saga, Book 2", book.Title);
+    }
+
+    [Fact]
+    public async Task Audible_is_asked_for_the_number_of_a_series_that_has_none()
+    {
+        var noNumber = AudnexusJson.Replace("\"position\"", "\"unused\"");
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, noNumber).Reply(HttpStatusCode.OK, AudibleProduct));
+
+        var book = await s.Lookup.FindAsync(WithId(), CancellationToken.None);
+
+        Assert.NotNull(book!.SeriesPrimary!.Position);
+        Assert.Equal(2, s.Handler.Requests.Count);
     }
 
     [Fact]

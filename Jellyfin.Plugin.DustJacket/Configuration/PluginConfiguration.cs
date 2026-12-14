@@ -7,7 +7,7 @@ namespace Jellyfin.Plugin.DustJacket.Configuration;
 public class PluginConfiguration : BasePluginConfiguration
 {
     /// <summary>The Audnexus address. Change it to use a self-hosted Audnexus.</summary>
-    public string AudnexusBaseUrl { get; set; } = "https://api.audnex.us";
+    public string AudnexusBaseUrl { get; set; } = AudnexusClientOptions.PublicBaseUrl;
 
     /// <summary>The Audible store region used for lookups (us, uk, ca, au, de, fr, es, it, jp, in).</summary>
     public string Region { get; set; } = AudibleRegions.Default;

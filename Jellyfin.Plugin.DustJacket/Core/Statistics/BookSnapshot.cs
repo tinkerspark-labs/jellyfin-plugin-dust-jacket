@@ -23,16 +23,16 @@ public sealed record BookSnapshot(IReadOnlyDictionary<BookDetail, string> Prints
             answer.Studios, answer.CommunityRating, null);
 
     public static BookSnapshot Of(
-        string? asin,
-        int? indexNumber,
-        IEnumerable<string> tags,
-        IEnumerable<string> narrators,
-        string? overview,
-        int? year,
-        IEnumerable<string> genres,
-        IEnumerable<string> studios,
-        float? rating,
-        string? coverPrint)
+        string? asin = null,
+        int? indexNumber = null,
+        IEnumerable<string>? tags = null,
+        IEnumerable<string>? narrators = null,
+        string? overview = null,
+        int? year = null,
+        IEnumerable<string>? genres = null,
+        IEnumerable<string>? studios = null,
+        float? rating = null,
+        string? coverPrint = null)
     {
         var prints = new Dictionary<BookDetail, string>();
 
@@ -45,19 +45,19 @@ public sealed record BookSnapshot(IReadOnlyDictionary<BookDetail, string> Prints
         }
 
         // A number alone is not a series: audiobook files often carry a track number.
-        var trimmed = tags.Select(tag => tag.Trim()).ToList();
+        var trimmed = (tags ?? Array.Empty<string>()).Select(tag => tag.Trim()).ToList();
         if (trimmed.Any(tag => tag.StartsWith(SeriesTags.NamePrefix, StringComparison.Ordinal)))
         {
             Add(BookDetail.Series, List(trimmed.Where(SeriesTags.IsPluginTag)) + "|" + indexNumber?.ToString(CultureInfo.InvariantCulture));
         }
 
-        Add(BookDetail.Narrator, List(narrators));
+        Add(BookDetail.Narrator, List(narrators ?? Array.Empty<string>()));
         Add(BookDetail.Summary, Text(overview));
         Add(BookDetail.Cover, coverPrint?.Trim());
         Add(BookDetail.AudibleId, Text(asin));
         Add(BookDetail.Year, year?.ToString(CultureInfo.InvariantCulture));
-        Add(BookDetail.Genres, List(genres));
-        Add(BookDetail.Publisher, List(studios));
+        Add(BookDetail.Genres, List(genres ?? Array.Empty<string>()));
+        Add(BookDetail.Publisher, List(studios ?? Array.Empty<string>()));
         Add(BookDetail.Rating, rating?.ToString("0.0", CultureInfo.InvariantCulture));
         return new BookSnapshot(prints);
     }

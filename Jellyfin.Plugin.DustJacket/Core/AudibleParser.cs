@@ -14,8 +14,8 @@ public static class AudibleParser
             return null;
         }
 
-        var asin = Text(product, "asin");
-        var title = Text(product, "title");
+        var asin = JsonText.Of(product, "asin");
+        var title = JsonText.Of(product, "title");
         if (asin is null || title is null)
         {
             return null;
@@ -27,15 +27,15 @@ public static class AudibleParser
             title,
             Names(product, "authors").Where(name => !AudibleMatcher.IsRoleEntry(name)).ToList(),
             Names(product, "narrators"),
-            HtmlText.ToPlain(Text(product, "publisher_summary") ?? Text(product, "merchandising_summary")),
-            Year(Text(product, "release_date") ?? Text(product, "issue_date")),
+            HtmlText.ToPlain(JsonText.Of(product, "publisher_summary") ?? JsonText.Of(product, "merchandising_summary")),
+            Year(JsonText.Of(product, "release_date") ?? JsonText.Of(product, "issue_date")),
             null,
-            Text(product, "language"),
+            JsonText.Of(product, "language"),
             Image(product),
             Genres(product),
             primary,
             secondary,
-            Text(product, "publisher_name"),
+            JsonText.Of(product, "publisher_name"),
             Rating(product));
     });
 
@@ -49,12 +49,12 @@ public static class AudibleParser
         var candidates = new List<AudibleCandidate>();
         foreach (var product in products.EnumerateArray().Where(p => p.ValueKind == JsonValueKind.Object))
         {
-            var asin = Text(product, "asin");
-            var title = Text(product, "title");
+            var asin = JsonText.Of(product, "asin");
+            var title = JsonText.Of(product, "title");
             if (asin is not null && title is not null)
             {
                 candidates.Add(new AudibleCandidate(
-                    asin, title, Text(product, "subtitle"), Names(product, "authors"), Names(product, "narrators"), Whole(product, "runtime_length_min")));
+                    asin, title, JsonText.Of(product, "subtitle"), Names(product, "authors"), Names(product, "narrators"), Whole(product, "runtime_length_min")));
             }
         }
 
@@ -83,17 +83,6 @@ public static class AudibleParser
         }
     }
 
-    private static string? Text(JsonElement element, string name)
-    {
-        if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
-        {
-            var text = value.GetString()?.Trim();
-            return string.IsNullOrEmpty(text) ? null : text;
-        }
-
-        return null;
-    }
-
     private static int? Whole(JsonElement element, string name)
         => element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : null;
 
@@ -103,7 +92,7 @@ public static class AudibleParser
             : Enumerable.Empty<JsonElement>();
 
     private static List<string> Names(JsonElement product, string property)
-        => Items(product, property).Select(item => Text(item, "name")).Where(name => name is not null).Select(name => name!).ToList();
+        => Items(product, property).Select(item => JsonText.Of(item, "name")).Where(name => name is not null).Select(name => name!).ToList();
 
     private static int? Year(string? date)
         => date is { Length: >= 4 } && int.TryParse(date.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year > 0
@@ -127,7 +116,7 @@ public static class AudibleParser
     /// <summary>The top category of each category ladder.</summary>
     private static List<string> Genres(JsonElement product)
         => Items(product, "category_ladders")
-            .Select(ladder => Items(ladder, "ladder").Select(step => Text(step, "name")).FirstOrDefault())
+            .Select(ladder => Items(ladder, "ladder").Select(step => JsonText.Of(step, "name")).FirstOrDefault())
             .Where(name => name is not null)
             .Select(name => name!)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -141,7 +130,7 @@ public static class AudibleParser
             return null;
         }
 
-        return decimal.TryParse(Text(overall, "display_average_rating"), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var stars)
+        return decimal.TryParse(JsonText.Of(overall, "display_average_rating"), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var stars)
             && stars > 0m && stars <= 5m
                 ? stars
                 : null;
@@ -154,12 +143,12 @@ public static class AudibleParser
     private static (SourceSeries? Primary, SourceSeries? Secondary) Series(JsonElement product)
     {
         var all = Items(product, "series")
-            .Select(item => (Name: Text(item, "title"), Asin: Text(item, "asin"), Range: SeriesTextParser.ParseRange(Text(item, "sequence"))))
+            .Select(item => (Name: JsonText.Of(item, "title"), Asin: JsonText.Of(item, "asin"), Range: SeriesTextParser.ParseRange(JsonText.Of(item, "sequence"))))
             .Where(item => item.Name is not null)
             .Select(item => new SourceSeries(item.Asin, item.Name!, item.Range.First, item.Range.Last))
             .ToList();
 
-        var publication = Text(product, "publication_name");
+        var publication = JsonText.Of(product, "publication_name");
         var primary = all.FirstOrDefault(series => string.Equals(series.Name, publication, StringComparison.OrdinalIgnoreCase))
             ?? (all.Count == 1 ? all[0] : null);
 

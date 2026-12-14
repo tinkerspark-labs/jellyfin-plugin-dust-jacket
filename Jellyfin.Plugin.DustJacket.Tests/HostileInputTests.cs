@@ -69,11 +69,6 @@ public class HostileInputTests
 
     // ---- answers that are too big
 
-    private sealed class NoLimit : IRateLimiter
-    {
-        public Task WaitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-    }
-
     private static Task<HttpAnswer> Get(string body)
     {
         var handler = new FakeHandler().Reply(HttpStatusCode.OK, body);

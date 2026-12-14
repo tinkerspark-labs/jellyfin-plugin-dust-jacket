@@ -39,19 +39,20 @@ public static class OverwriteRules
         var index = writeSeries ? incoming.IndexNumber ?? (owned ? null : existing.IndexNumber) : existing.IndexNumber;
         var tags = writeSeries ? SeriesTags.Replace(existing.Tags, series) : existing.Tags.ToArray();
 
-        return new MappedMetadata(
-            incoming.Asin,
-            index,
-            writeSeries ? incoming.SeriesName : null,
-            writeSeries ? incoming.SeriesPosition : null,
-            tags,
-            PickText(existing.Overview, incoming.Overview, replace),
-            replace ? incoming.ProductionYear ?? existing.ProductionYear : existing.ProductionYear ?? incoming.ProductionYear,
-            replace ? (incoming.Genres.Count > 0 ? incoming.Genres : existing.Genres) : Union(existing.Genres, incoming.Genres),
-            replace ? (incoming.People.Count > 0 ? incoming.People : existing.People) : MergePeople(existing.People, incoming.People),
-            PickNames(existing.Studios, incoming.Studios, replace),
-            replace ? incoming.CommunityRating ?? existing.CommunityRating : existing.CommunityRating ?? incoming.CommunityRating,
-            writeSeries ? incoming.SeriesPositionEnd : null);
+        return incoming with
+        {
+            IndexNumber = index,
+            SeriesName = writeSeries ? incoming.SeriesName : null,
+            SeriesPosition = writeSeries ? incoming.SeriesPosition : null,
+            SeriesPositionEnd = writeSeries ? incoming.SeriesPositionEnd : null,
+            Tags = tags,
+            Overview = PickText(existing.Overview, incoming.Overview, replace),
+            ProductionYear = replace ? incoming.ProductionYear ?? existing.ProductionYear : existing.ProductionYear ?? incoming.ProductionYear,
+            Genres = replace ? (incoming.Genres.Count > 0 ? incoming.Genres : existing.Genres) : Union(existing.Genres, incoming.Genres),
+            People = replace ? (incoming.People.Count > 0 ? incoming.People : existing.People) : MergePeople(existing.People, incoming.People),
+            Studios = PickNames(existing.Studios, incoming.Studios, replace),
+            CommunityRating = replace ? incoming.CommunityRating ?? existing.CommunityRating : existing.CommunityRating ?? incoming.CommunityRating,
+        };
     }
 
     private static bool PluginOwnsSeries(ExistingValues existing)

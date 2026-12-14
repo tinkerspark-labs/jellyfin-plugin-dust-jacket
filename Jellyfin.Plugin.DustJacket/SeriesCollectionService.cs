@@ -144,8 +144,7 @@ public class SeriesCollectionService
 
     /// <summary>Only the series detail: it is all the tag clean-up changes.</summary>
     private static BookSnapshot SeriesSnapshot(AudioBook book)
-        => BookSnapshot.Of(
-            null, book.IndexNumber, book.Tags, Array.Empty<string>(), null, null, Array.Empty<string>(), Array.Empty<string>(), null, null);
+        => BookSnapshot.Of(indexNumber: book.IndexNumber, tags: book.Tags);
 
     /// <summary>Adds the books one at a time: Jellyfin stores them in the order they are added, but not in the order of one big list.</summary>
     private async Task AddInOrderAsync(Guid collectionId, IEnumerable<string> bookIds)

@@ -3,7 +3,7 @@ namespace Jellyfin.Plugin.DustJacket.Core;
 /// <summary>One series entry as a source reports it.</summary>
 public sealed record SourceSeries(string? Asin, string Name, decimal? Position, decimal? PositionEnd = null);
 
-/// <summary>What a source (Audnexus or a metadata.json file) says about a book: the fields the plugin uses.</summary>
+/// <summary>What a source (Audnexus, Audible or a metadata.json file) says about a book: the fields the plugin uses.</summary>
 public sealed record SourceBook(
     string? Asin,
     string? Title,

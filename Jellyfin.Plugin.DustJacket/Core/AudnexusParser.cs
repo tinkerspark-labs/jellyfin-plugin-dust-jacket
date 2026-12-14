@@ -27,7 +27,7 @@ public static class AudnexusParser
                 return new AudnexusParseResult(null, ReadError(error));
             }
 
-            var asin = ReadString(root, "asin");
+            var asin = JsonText.Of(root, "asin");
             return asin is null
                 ? Fail("INVALID_RESPONSE", "The answer has no ASIN.")
                 : new AudnexusParseResult(ReadBook(root, asin), null);
@@ -52,23 +52,23 @@ public static class AudnexusParser
             retry = value;
         }
 
-        return new AudnexusError(ReadString(error, "code") ?? "UNKNOWN", ReadString(error, "message"), retry);
+        return new AudnexusError(JsonText.Of(error, "code") ?? "UNKNOWN", JsonText.Of(error, "message"), retry);
     }
 
     private static SourceBook ReadBook(JsonElement root, string asin) => new(
         asin,
-        ReadString(root, "title"),
+        JsonText.Of(root, "title"),
         ReadNames(root, "authors", null),
         ReadNames(root, "narrators", null),
-        ReadString(root, "description"),
+        JsonText.Of(root, "description"),
         ReadYear(root),
-        ReadString(root, "isbn"),
-        ReadString(root, "language"),
-        ReadString(root, "image"),
+        JsonText.Of(root, "isbn"),
+        JsonText.Of(root, "language"),
+        JsonText.Of(root, "image"),
         ReadNames(root, "genres", "genre"),
         ReadSeries(root, "seriesPrimary"),
         ReadSeries(root, "seriesSecondary"),
-        ReadString(root, "publisherName"),
+        JsonText.Of(root, "publisherName"),
         ReadRating(root));
 
     /// <summary>The average rating out of 5 (text or number), or null unless it is above 0 and at most 5.</summary>
@@ -89,17 +89,6 @@ public static class AudnexusParser
         return decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var rating) && rating > 0m && rating <= 5m ? rating : null;
     }
 
-    private static string? ReadString(JsonElement element, string name)
-    {
-        if (element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
-        {
-            var text = value.GetString();
-            return string.IsNullOrWhiteSpace(text) ? null : text;
-        }
-
-        return null;
-    }
-
     /// <summary>Names from a list of objects. With <paramref name="requiredType"/>, entries of another "type" are skipped.</summary>
     private static List<string> ReadNames(JsonElement root, string property, string? requiredType)
     {
@@ -116,13 +105,13 @@ public static class AudnexusParser
                 continue;
             }
 
-            var type = ReadString(item, "type");
+            var type = JsonText.Of(item, "type");
             if (requiredType is not null && type is not null && !string.Equals(type, requiredType, StringComparison.Ordinal))
             {
                 continue;
             }
 
-            var name = ReadString(item, "name");
+            var name = JsonText.Of(item, "name");
             if (name is not null)
             {
                 names.Add(name);
@@ -134,7 +123,7 @@ public static class AudnexusParser
 
     private static int? ReadYear(JsonElement root)
     {
-        var text = ReadString(root, "releaseDate");
+        var text = JsonText.Of(root, "releaseDate");
         return text is not null && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)
             ? date.Year
             : null;
@@ -147,7 +136,7 @@ public static class AudnexusParser
             return null;
         }
 
-        var name = ReadString(series, "name");
+        var name = JsonText.Of(series, "name");
         if (name is null)
         {
             return null;
@@ -165,6 +154,6 @@ public static class AudnexusParser
         }
 
         var (first, last) = SeriesTextParser.ParseRange(position);
-        return new SourceSeries(ReadString(series, "asin"), name, first, last);
+        return new SourceSeries(JsonText.Of(series, "asin"), name, first, last);
     }
 }

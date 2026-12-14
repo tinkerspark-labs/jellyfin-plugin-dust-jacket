@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.DustJacket;
 
-/// <summary>Registers the one shared Audnexus client (with its cache and rate limiter) with the server.</summary>
+/// <summary>Registers the plugin's shared services with the server: the two clients and their caches, the lookup and the statistics.</summary>
 public class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
@@ -60,7 +60,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
             return new AudnexusClientOptions();
         }
 
-        var baseUrl = string.IsNullOrWhiteSpace(config.AudnexusBaseUrl) ? new AudnexusClientOptions().BaseUrl : config.AudnexusBaseUrl.Trim();
+        var baseUrl = string.IsNullOrWhiteSpace(config.AudnexusBaseUrl) ? AudnexusClientOptions.PublicBaseUrl : config.AudnexusBaseUrl.Trim();
         var region = string.IsNullOrWhiteSpace(config.Region) ? AudibleRegions.Default : config.Region.Trim().ToLowerInvariant();
         return new AudnexusClientOptions { BaseUrl = baseUrl, Region = region };
     }

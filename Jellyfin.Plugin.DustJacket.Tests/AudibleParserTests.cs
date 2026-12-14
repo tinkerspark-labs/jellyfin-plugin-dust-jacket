@@ -5,12 +5,10 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class AudibleParserTests
 {
-    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
-
     [Fact]
     public void A_product_is_read_into_a_source_book()
     {
-        var book = Assert.IsType<SourceBook>(AudibleParser.ParseProduct(Fixture("audible-product.json")));
+        var book = Assert.IsType<SourceBook>(AudibleParser.ParseProduct(Fixtures.Read("audible-product.json")));
 
         Assert.Equal("B0TESTAUDB", book.Asin);
         Assert.Equal("Test Saga: The Second", book.Title);
@@ -28,7 +26,7 @@ public class AudibleParserTests
     [Fact]
     public void The_main_series_is_the_one_named_like_the_publication_not_the_first_listed()
     {
-        var book = AudibleParser.ParseProduct(Fixture("audible-product.json"))!;
+        var book = AudibleParser.ParseProduct(Fixtures.Read("audible-product.json"))!;
 
         Assert.Equal("Test Saga", book.SeriesPrimary!.Name);
         Assert.Equal(2m, book.SeriesPrimary.Position);
@@ -69,7 +67,7 @@ public class AudibleParserTests
     [Fact]
     public void A_search_answer_is_read_with_its_total()
     {
-        var result = Assert.IsType<AudibleSearchResult>(AudibleParser.ParseSearch(Fixture("audible-search.json")));
+        var result = Assert.IsType<AudibleSearchResult>(AudibleParser.ParseSearch(Fixtures.Read("audible-search.json")));
 
         Assert.Equal(2, result.TotalResults);
         Assert.Equal(new[] { "B0TESTLONG", "B0TESTSHRT" }, result.Candidates.Select(c => c.Asin));

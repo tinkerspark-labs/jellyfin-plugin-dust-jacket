@@ -50,7 +50,7 @@ public sealed class CacheFile<TValue>
         }
     }
 
-    /// <summary>Writes the cache if it changed since the last save: to a temporary file first, which then replaces the old one.</summary>
+    /// <summary>Writes the cache if it changed since the last save.</summary>
     public void Save()
     {
         if (_cache.Changes == _saved)
@@ -61,9 +61,7 @@ public sealed class CacheFile<TValue>
         var entries = _cache.Entries(out var changes);
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path + ".tmp", JsonSerializer.Serialize(entries.Select(entry => new Item(entry.Key, entry.Value, entry.ExpiresAt)), Json));
-            File.Move(_path + ".tmp", _path, true);
+            AtomicFile.WriteText(_path, JsonSerializer.Serialize(entries.Select(entry => new Item(entry.Key, entry.Value, entry.ExpiresAt)), Json));
             _saved = changes;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

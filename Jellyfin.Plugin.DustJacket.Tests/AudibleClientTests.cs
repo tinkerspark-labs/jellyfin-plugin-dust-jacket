@@ -6,8 +6,8 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class AudibleClientTests
 {
-    private static readonly string ProductJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-product.json"));
-    private static readonly string SearchJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "audible-search.json"));
+    private static readonly string ProductJson = Fixtures.Read("audible-product.json");
+    private static readonly string SearchJson = Fixtures.Read("audible-search.json");
 
     private sealed class CountingLimiter : IRateLimiter
     {

@@ -69,7 +69,7 @@ public sealed class AudnexusClient
             _http,
             url,
             options.UserAgent,
-            new RetryPolicy(options.MaxRetries, options.MaxRetryDelay, options.ServerErrorBackoff),
+            new RetryPolicy(options.MaxRetries, options.MaxRetryDelay, options.Backoff),
             _limiter,
             _delay,
             body => AudnexusParser.Parse(body).Error?.RetryAfterSeconds,

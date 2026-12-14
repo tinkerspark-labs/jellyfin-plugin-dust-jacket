@@ -5,14 +5,12 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class SidecarParserTests
 {
-    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
-
     private static SourceBook Parse(string json) => Assert.IsType<SourceBook>(SidecarParser.Parse(json));
 
     [Fact]
     public void A_full_file_is_read()
     {
-        var book = Parse(Fixture("sidecar-full.json"));
+        var book = Parse(Fixtures.Read("sidecar-full.json"));
 
         Assert.Equal("B0TESTSIDE", book.Asin);
         Assert.Equal("Test Saga Three", book.Title);

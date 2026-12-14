@@ -23,7 +23,7 @@ public sealed record MappedMetadata(
     float? CommunityRating,
     decimal? SeriesPositionEnd = null);
 
-/// <summary>Turns an Audnexus book into the fields the plugin stores. Only the primary series is used, never the secondary collection.</summary>
+/// <summary>Turns what the sources say about a book into the fields the plugin stores. Only the primary series is used, never the secondary collection.</summary>
 public static class MetadataMapper
 {
     public static MappedMetadata Map(SourceBook book)

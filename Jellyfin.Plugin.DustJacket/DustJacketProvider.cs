@@ -10,8 +10,8 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.DustJacket;
 
 /// <summary>
-/// The metadata provider for audiobooks. On each refresh it looks the book up (a metadata.json file next to it, and Audnexus by ASIN)
-/// and returns the series, narrators, summary, year, genres, publisher and rating. It reads the values the book already has first, so
+/// The metadata provider for audiobooks. On each refresh it looks the book up (a metadata.json file next to it, Audnexus and Audible's
+/// catalogue) and returns the series, narrators, summary, year, genres, publisher and rating. It reads the values the book already has first, so
 /// what a user set is kept (see <see cref="OverwriteRules"/>).
 /// </summary>
 public class DustJacketProvider : IRemoteMetadataProvider<AudioBook, SongInfo>, IHasOrder

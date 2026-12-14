@@ -90,13 +90,17 @@ public sealed class BookLookup
         return found with { Asin = used, Origins = origins };
     }
 
-    /// <summary>Whether any value the plugin writes is still missing. The series is left out: a book may have none.</summary>
+    /// <summary>
+    /// Whether any value the plugin writes is still missing. No series counts too: Audnexus can lack one that Audible has, so a
+    /// standalone book costs one Audible request (then cached).
+    /// </summary>
     private static bool IsIncomplete(SourceBook book)
         => book.Authors.Count == 0
             || book.Narrators.Count == 0
             || book.Genres.Count == 0
             || book.ReleaseYear is null
             || book.Rating is null
+            || book.SeriesPrimary?.Position is null
             || string.IsNullOrWhiteSpace(book.Description)
             || string.IsNullOrWhiteSpace(book.Publisher)
             || string.IsNullOrWhiteSpace(book.ImageUrl);

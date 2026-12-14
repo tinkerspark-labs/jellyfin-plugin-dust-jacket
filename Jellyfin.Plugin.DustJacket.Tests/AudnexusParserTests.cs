@@ -5,12 +5,10 @@ namespace Jellyfin.Plugin.DustJacket.Tests;
 
 public class AudnexusParserTests
 {
-    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
-
     [Fact]
     public void A_series_book_is_parsed_with_all_fields()
     {
-        var result = AudnexusParser.Parse(Fixture("audnexus-book-series.json"));
+        var result = AudnexusParser.Parse(Fixtures.Read("audnexus-book-series.json"));
 
         Assert.Null(result.Error);
         var book = Assert.IsType<SourceBook>(result.Book);
@@ -37,7 +35,7 @@ public class AudnexusParserTests
     [Fact]
     public void A_book_with_no_series_has_null_series()
     {
-        var result = AudnexusParser.Parse(Fixture("audnexus-book-standalone.json"));
+        var result = AudnexusParser.Parse(Fixtures.Read("audnexus-book-standalone.json"));
 
         var book = Assert.IsType<SourceBook>(result.Book);
         Assert.Null(book.SeriesPrimary);
@@ -48,7 +46,7 @@ public class AudnexusParserTests
     [Fact]
     public void A_book_without_publisher_or_rating_has_none()
     {
-        var book = AudnexusParser.Parse(Fixture("audnexus-book-standalone.json")).Book!;
+        var book = AudnexusParser.Parse(Fixtures.Read("audnexus-book-standalone.json")).Book!;
 
         Assert.Null(book.Publisher);
         Assert.Null(book.Rating);
@@ -82,14 +80,14 @@ public class AudnexusParserTests
     [Fact]
     public void Genres_of_type_tag_are_not_genres()
     {
-        var book = AudnexusParser.Parse(Fixture("audnexus-book-series.json")).Book!;
+        var book = AudnexusParser.Parse(Fixtures.Read("audnexus-book-series.json")).Book!;
         Assert.DoesNotContain("Test Tag", book.Genres);
     }
 
     [Fact]
     public void An_error_body_is_returned_as_an_error_with_its_code()
     {
-        var result = AudnexusParser.Parse(Fixture("audnexus-error-region.json"));
+        var result = AudnexusParser.Parse(Fixtures.Read("audnexus-error-region.json"));
 
         Assert.Null(result.Book);
         Assert.NotNull(result.Error);
@@ -99,7 +97,7 @@ public class AudnexusParserTests
     [Fact]
     public void A_rate_limit_error_carries_the_retry_delay()
     {
-        var result = AudnexusParser.Parse(Fixture("audnexus-error-ratelimit.json"));
+        var result = AudnexusParser.Parse(Fixtures.Read("audnexus-error-ratelimit.json"));
 
         Assert.Equal("RATE_LIMIT_EXCEEDED", result.Error!.Code);
         Assert.Equal(60, result.Error.RetryAfterSeconds);
