@@ -108,6 +108,7 @@ Series collections are updated after each library scan, or from Dashboard, **Sch
 |---|---|
 | Audnexus address | `https://api.audnex.us` |
 | Audible region (choose the store you buy from) | **Australia** |
+| If a book is not in that store, also try | **United States** |
 | When a book already has a value | Keep it and only fill what is empty |
 | Fields to never touch (series, description, year, genres, authors, narrators, publisher, rating, cover) | None ticked |
 | Use the book's title from the source (applied on "Replace all metadata" only) | Off |
@@ -123,7 +124,7 @@ Series collections are updated after each library scan, or from Dashboard, **Sch
   "store metadata with item" option is on and the book is a folder.
 - With the Audible catalogue, books split into several files usually do not match by search, and very common titles with more than
   50 results never do. Only the Australian, US and UK catalogue addresses have been tried.
-- A book sold only in another store is "not available in this region": set the region to the store you bought it from.
+- A book sold only in another store is "not available in this region". Dust Jacket then asks the second store in the settings (the United States by default), once per book and only for books the first store does not have. The Audible search for books without an ASIN uses the first store only.
 - Statistics count each audiobook item Jellyfin has, so a book split into several files can count several times. Moving or renaming a
   book's file makes Jellyfin treat it as new, and its credit is lost. They have not been tried on a large library.
   When a new book is first scanned, a value that its file's own tags also hold may be counted as added by Dust Jacket.

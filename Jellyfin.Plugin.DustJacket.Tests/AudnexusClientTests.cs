@@ -257,4 +257,54 @@ public class AudnexusClientTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => s.Client.GetBookAsync("B0TESTAAAA", source.Token));
     }
+
+    private static AudnexusClientOptions WithFallback(string? fallback) => new() { MaxRetries = 0, FallbackRegion = fallback ?? string.Empty };
+
+    [Fact]
+    public async Task A_book_missing_in_the_region_is_asked_of_the_fallback_region()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.NotFound, NotFoundJson).Reply(HttpStatusCode.OK, BookJson), WithFallback("us"));
+
+        var result = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
+
+        Assert.NotNull(result.Book);
+        Assert.Equal(2, s.Handler.Requests.Count);
+        Assert.EndsWith("region=au", s.Handler.Requests[0].RequestUri!.Query);
+        Assert.EndsWith("region=us", s.Handler.Requests[1].RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task When_neither_region_has_the_book_the_first_regions_answer_is_returned()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.NotFound, NotFoundJson).Reply(HttpStatusCode.NotFound, "{}"), WithFallback("us"));
+
+        var result = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
+
+        Assert.Null(result.Book);
+        Assert.Equal("REGION_UNAVAILABLE", result.Error!.Code);
+        Assert.Equal(2, s.Handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_service_that_is_down_is_not_asked_again_in_the_fallback_region()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}"), WithFallback("us"));
+
+        var result = await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
+
+        Assert.Equal("SERVER_ERROR", result.Error!.Code);
+        Assert.Single(s.Handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" AU ")]
+    public async Task No_fallback_or_the_same_region_makes_no_second_request(string fallback)
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.NotFound, NotFoundJson), WithFallback(fallback));
+
+        await s.Client.GetBookAsync("B0TESTAAAA", CancellationToken.None);
+
+        Assert.Single(s.Handler.Requests);
+    }
 }

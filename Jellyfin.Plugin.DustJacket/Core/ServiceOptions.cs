@@ -5,6 +5,19 @@ public abstract class ServiceOptions
 {
     public string Region { get; init; } = AudibleRegions.Default;
 
+    /// <summary>A second store to ask when the book is not in <see cref="Region"/>. Empty means none.</summary>
+    public string FallbackRegion { get; init; } = string.Empty;
+
+    /// <summary>The fallback store, or null when there is none or it is the same store as <see cref="Region"/>.</summary>
+    public string? OtherRegion
+    {
+        get
+        {
+            var other = FallbackRegion.Trim().ToLowerInvariant();
+            return other.Length == 0 || other == Region.Trim().ToLowerInvariant() ? null : other;
+        }
+    }
+
     public string UserAgent { get; init; } = PoliteGet.UserAgent;
 
     /// <summary>How many times a failed request is tried again.</summary>

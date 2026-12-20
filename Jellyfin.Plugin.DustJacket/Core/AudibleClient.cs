@@ -37,6 +37,10 @@ public sealed class AudibleClient
         _searches = searches ?? new TimedCache<string, AudibleSearchResult>(now);
     }
 
+    /// <summary>
+    /// The book from the configured store; when that store answered without one (a store that does not sell a book sends an empty
+    /// record), once more from the fallback store. A failed request is not repeated there.
+    /// </summary>
     public async Task<SourceBook?> GetBookAsync(string asin, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -46,21 +50,33 @@ public sealed class AudibleClient
         }
 
         var options = _optionsSource();
-        var url = options.ResolveBaseUrl() + "/1.0/catalog/products/" + asin + "?response_groups=" + Groups + "&image_sizes=500";
+        var (book, answered) = await LookupAsync(asin, options, options.ResolveBaseUrl(), cancellationToken).ConfigureAwait(false);
+        if (book is null && answered && options.OtherRegion is { } other && options.ResolveBaseUrl(other) != options.ResolveBaseUrl())
+        {
+            return (await LookupAsync(asin, options, options.ResolveBaseUrl(other), cancellationToken).ConfigureAwait(false)).Book;
+        }
+
+        return book;
+    }
+
+    /// <summary>One host's answer, and whether it answered at all (a failed request did not).</summary>
+    private async Task<(SourceBook? Book, bool Answered)> LookupAsync(string asin, AudibleClientOptions options, string host, CancellationToken cancellationToken)
+    {
+        var url = host + "/1.0/catalog/products/" + asin + "?response_groups=" + Groups + "&image_sizes=500";
         if (_books.TryGet(url, out var cached))
         {
-            return cached.Book;
+            return (cached.Book, true);
         }
 
         var answer = await GetAsync(url, options, cancellationToken).ConfigureAwait(false);
         if (answer.Failure is not null || (answer.Status != HttpStatusCode.OK && answer.Status != HttpStatusCode.NotFound))
         {
-            return null;
+            return (null, false);
         }
 
         var book = answer.Status == HttpStatusCode.OK ? AudibleParser.ParseProduct(answer.Body) : null;
         _books.Set(url, new SourceBookHolder(book), book is null ? options.NegativeTtl : options.SuccessTtl);
-        return book;
+        return (book, true);
     }
 
     public async Task<AudibleSearchResult?> SearchAsync(string title, string author, CancellationToken cancellationToken)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4.0 (2026-12-20)
+
+A second store to ask, for books the first store does not sell.
+
+- New setting "Fallback store" (default: United States). When Audnexus or Audible has no record of a book in your store, the plugin asks this second store once. A book sold only in another country's store used to come back empty.
+- Choose "No other store" to turn it off. A service that is down, rate-limited or paused does not trigger the second request.
+
 ## 0.2.3.1 (2026-12-14)
 
 A fix for books that came out with no series.

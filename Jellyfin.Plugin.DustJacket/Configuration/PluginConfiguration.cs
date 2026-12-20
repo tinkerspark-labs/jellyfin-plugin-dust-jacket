@@ -12,6 +12,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>The Audible store region used for lookups (us, uk, ca, au, de, fr, es, it, jp, in).</summary>
     public string Region { get; set; } = AudibleRegions.Default;
 
+    /// <summary>A second store asked when a book is not in <see cref="Region"/> (a book sold only in another store). Empty means none.</summary>
+    public string FallbackRegion { get; set; } = "us";
+
     /// <summary>Whether values a book already has are kept (the default) or replaced by the source's.</summary>
     public OverwritePolicy OverwritePolicy { get; set; } = OverwritePolicy.FillEmptyOnly;
 

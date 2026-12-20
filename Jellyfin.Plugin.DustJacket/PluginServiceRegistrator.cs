@@ -49,7 +49,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         var config = Plugin.Instance?.Configuration;
         return config is null
             ? new AudibleClientOptions()
-            : new AudibleClientOptions { BaseUrl = config.AudibleBaseUrl, Region = string.IsNullOrWhiteSpace(config.Region) ? AudibleRegions.Default : config.Region };
+            : new AudibleClientOptions { BaseUrl = config.AudibleBaseUrl, Region = string.IsNullOrWhiteSpace(config.Region) ? AudibleRegions.Default : config.Region, FallbackRegion = config.FallbackRegion ?? string.Empty };
     }
 
     private static AudnexusClientOptions CurrentOptions()
@@ -62,6 +62,6 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 
         var baseUrl = string.IsNullOrWhiteSpace(config.AudnexusBaseUrl) ? AudnexusClientOptions.PublicBaseUrl : config.AudnexusBaseUrl.Trim();
         var region = string.IsNullOrWhiteSpace(config.Region) ? AudibleRegions.Default : config.Region.Trim().ToLowerInvariant();
-        return new AudnexusClientOptions { BaseUrl = baseUrl, Region = region };
+        return new AudnexusClientOptions { BaseUrl = baseUrl, Region = region, FallbackRegion = config.FallbackRegion ?? string.Empty };
     }
 }

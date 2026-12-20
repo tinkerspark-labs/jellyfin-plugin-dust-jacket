@@ -9,9 +9,9 @@ public sealed class AudibleClientOptions : ServiceOptions
     public string BaseUrl { get; init; } = string.Empty;
 
     /// <summary>The catalogue host of a region. "au", "us" and "uk" have been tried live; the others follow Audible's web addresses.</summary>
-    public string ResolveBaseUrl() => !string.IsNullOrWhiteSpace(BaseUrl)
+    public string ResolveBaseUrl(string? region = null) => !string.IsNullOrWhiteSpace(BaseUrl)
         ? BaseUrl.Trim().TrimEnd('/')
-        : "https://api.audible." + Region.Trim().ToLowerInvariant() switch
+        : "https://api.audible." + (region ?? Region).Trim().ToLowerInvariant() switch
         {
             "uk" => "co.uk",
             "ca" => "ca",

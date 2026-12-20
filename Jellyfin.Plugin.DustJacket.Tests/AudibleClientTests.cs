@@ -181,4 +181,40 @@ public class AudibleClientTests
         Assert.Null(await s.Client.SearchAsync(title, author, CancellationToken.None));
         Assert.Empty(s.Handler.Requests);
     }
+
+    private static AudibleClientOptions WithFallback(string fallback) => new() { MaxRetries = 0, FallbackRegion = fallback };
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK, """{"product":{"asin":"B0TESTAUDB"}}""")]
+    [InlineData(HttpStatusCode.NotFound, "{}")]
+    public async Task A_book_the_regions_store_does_not_have_is_asked_of_the_fallback_store(HttpStatusCode status, string body)
+    {
+        var s = Make(h => h.Reply(status, body).Reply(HttpStatusCode.OK, ProductJson), WithFallback("us"));
+
+        var book = await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None);
+
+        Assert.Equal("Test Saga: The Second", book!.Title);
+        Assert.StartsWith("https://api.audible.com.au/", s.Handler.Requests[0].RequestUri!.ToString());
+        Assert.StartsWith("https://api.audible.com/", s.Handler.Requests[1].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task A_service_that_is_down_is_not_asked_again_in_the_fallback_store()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.ServiceUnavailable, "{}"), WithFallback("us"));
+
+        Assert.Null(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
+        Assert.Single(s.Handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" AU ")]
+    public async Task No_fallback_or_the_same_store_makes_no_second_request(string fallback)
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.NotFound, "{}"), WithFallback(fallback));
+
+        Assert.Null(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
+        Assert.Single(s.Handler.Requests);
+    }
 }

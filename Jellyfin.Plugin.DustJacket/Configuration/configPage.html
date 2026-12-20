@@ -61,6 +61,23 @@
                     </select>
                 </div>
                 <div class="selectContainer">
+                    <label class="selectLabel" for="FallbackRegion">If a book is not in that store, also try</label>
+                    <select is="emby-select" id="FallbackRegion" name="FallbackRegion" class="emby-select-withcolor emby-select">
+                        <option value="">No other store</option>
+                        <option value="us">United States</option>
+                        <option value="uk">United Kingdom</option>
+                        <option value="ca">Canada</option>
+                        <option value="au">Australia</option>
+                        <option value="de">Germany</option>
+                        <option value="fr">France</option>
+                        <option value="es">Spain</option>
+                        <option value="it">Italy</option>
+                        <option value="jp">Japan</option>
+                        <option value="in">India</option>
+                    </select>
+                    <div class="fieldDescription">Some books are sold in only one store. This asks a second store, only for books the first one does not have.</div>
+                </div>
+                <div class="selectContainer">
                     <label class="selectLabel" for="OverwritePolicy">When a book already has a value</label>
                     <select is="emby-select" id="OverwritePolicy" name="OverwritePolicy" class="emby-select-withcolor emby-select">
                         <option value="FillEmptyOnly">Keep it and only fill what is empty (recommended)</option>
@@ -284,6 +301,7 @@
                 ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                     page.querySelector('#AudnexusBaseUrl').value = config.AudnexusBaseUrl || '';
                     page.querySelector('#Region').value = config.Region || 'au';
+                    page.querySelector('#FallbackRegion').value = config.FallbackRegion == null ? 'us' : config.FallbackRegion;
                     page.querySelector('#OverwritePolicy').value = config.OverwritePolicy || 'FillEmptyOnly';
                     page.querySelectorAll('.dj-protect').forEach(function (box) {
                         box.checked = (config.ProtectedFields || []).indexOf(box.dataset.field) >= 0;
@@ -302,6 +320,7 @@
                 ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                     config.AudnexusBaseUrl = page.querySelector('#AudnexusBaseUrl').value.trim();
                     config.Region = page.querySelector('#Region').value;
+                    config.FallbackRegion = page.querySelector('#FallbackRegion').value;
                     config.OverwritePolicy = page.querySelector('#OverwritePolicy').value;
                     config.ProtectedFields = Array.from(page.querySelectorAll('.dj-protect'))
                         .filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.field; });
