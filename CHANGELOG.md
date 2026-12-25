@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5.0 (2026-12-25)
+
+The fallback store now covers the title-and-author search too.
+
+- For a book with no ASIN, when your store's search finds no edition at all, the plugin searches the fallback store once. A book sold only in another country's store used to stay unmatched.
+- A search that finds editions, or fails, makes no second request.
+
 ## 0.2.4.0 (2026-12-20)
 
 A second store to ask, for books the first store does not sell.

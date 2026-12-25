@@ -217,4 +217,49 @@ public class AudibleClientTests
         Assert.Null(await s.Client.GetBookAsync("B0TESTAUDB", CancellationToken.None));
         Assert.Single(s.Handler.Requests);
     }
+
+    private const string EmptySearch = """{"products":[],"total_results":0}""";
+
+    [Fact]
+    public async Task A_search_the_regions_store_finds_nothing_for_is_made_in_the_fallback_store()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.OK, EmptySearch).Reply(HttpStatusCode.OK, SearchJson), WithFallback("us"));
+
+        var result = await s.Client.SearchAsync("Searchable Tale", "Search Author", CancellationToken.None);
+
+        Assert.NotEmpty(result!.Candidates);
+        Assert.StartsWith("https://api.audible.com.au/", s.Handler.Requests[0].RequestUri!.ToString());
+        Assert.StartsWith("https://api.audible.com/", s.Handler.Requests[1].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task A_search_that_finds_editions_in_the_regions_store_makes_no_second_request()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.OK, SearchJson), WithFallback("us"));
+
+        await s.Client.SearchAsync("Searchable Tale", "Search Author", CancellationToken.None);
+
+        Assert.Single(s.Handler.Requests);
+    }
+
+    [Fact]
+    public async Task A_search_that_finds_nothing_in_either_store_returns_the_empty_answer()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.OK, EmptySearch).Reply(HttpStatusCode.OK, EmptySearch), WithFallback("us"));
+
+        var result = await s.Client.SearchAsync("Searchable Tale", "Search Author", CancellationToken.None);
+
+        Assert.Empty(result!.Candidates);
+        Assert.Equal(2, s.Handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_search_with_no_fallback_store_makes_no_second_request()
+    {
+        var s = Make(h => h.Reply(HttpStatusCode.OK, EmptySearch), WithFallback(""));
+
+        await s.Client.SearchAsync("Searchable Tale", "Search Author", CancellationToken.None);
+
+        Assert.Single(s.Handler.Requests);
+    }
 }

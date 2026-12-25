@@ -79,6 +79,7 @@ public sealed class AudibleClient
         return (book, true);
     }
 
+    /// <summary>Searches the configured store; when it finds no edition at all, once more in the fallback store.</summary>
     public async Task<AudibleSearchResult?> SearchAsync(string title, string author, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -88,7 +89,18 @@ public sealed class AudibleClient
         }
 
         var options = _optionsSource();
-        var url = options.ResolveBaseUrl() + "/1.0/catalog/products?title=" + Uri.EscapeDataString(title.Trim())
+        var result = await SearchHostAsync(title, author, options, options.ResolveBaseUrl(), cancellationToken).ConfigureAwait(false);
+        if (result is { Candidates.Count: 0 } && options.OtherRegion is { } other && options.ResolveBaseUrl(other) != options.ResolveBaseUrl())
+        {
+            return await SearchHostAsync(title, author, options, options.ResolveBaseUrl(other), cancellationToken).ConfigureAwait(false) ?? result;
+        }
+
+        return result;
+    }
+
+    private async Task<AudibleSearchResult?> SearchHostAsync(string title, string author, AudibleClientOptions options, string host, CancellationToken cancellationToken)
+    {
+        var url = host + "/1.0/catalog/products?title=" + Uri.EscapeDataString(title.Trim())
             + "&author=" + Uri.EscapeDataString(author.Trim()) + "&num_results=50&products_sort_by=Relevance&response_groups=" + Groups;
         if (_searches.TryGet(url, out var cached))
         {
