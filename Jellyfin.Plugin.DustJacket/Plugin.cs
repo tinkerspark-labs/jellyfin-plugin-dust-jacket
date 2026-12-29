@@ -2,6 +2,7 @@ using Jellyfin.Plugin.DustJacket.Configuration;
 using Jellyfin.Plugin.DustJacket.Core;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
@@ -10,10 +11,17 @@ namespace Jellyfin.Plugin.DustJacket;
 /// <summary>Audiobook metadata for Jellyfin: series, book number, narrators and more from public sources.</summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
-    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer, IServerConfigurationManager serverConfiguration)
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
+
+        // A first install starts with the store of the server's metadata country; saved settings are never changed.
+        if (!File.Exists(ConfigurationFilePath))
+        {
+            Configuration.Region = AudibleRegions.ForCountry(serverConfiguration.Configuration.MetadataCountryCode);
+            SaveConfiguration();
+        }
     }
 
     public static Plugin? Instance { get; private set; }

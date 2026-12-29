@@ -34,7 +34,7 @@ public class LibrarySnapshotReader
         var people = allPeople
             .Select(person => person.Type == PersonKind.Author
                 ? new PersonRef(person.Name, PersonRole.Author)
-                : person.Type == PersonKind.Actor && string.Equals(person.Role, NarratorRole, StringComparison.OrdinalIgnoreCase)
+                : person.Type == PersonKind.Narrator || (person.Type == PersonKind.Actor && string.Equals(person.Role, NarratorRole, StringComparison.OrdinalIgnoreCase))
                     ? new PersonRef(person.Name, PersonRole.Narrator)
                     : null)
             .Where(person => person is not null)

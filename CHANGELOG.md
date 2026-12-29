@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.6.0 (2026-12-29)
+
+Matching fixes for libraries without metadata.json files.
+
+- A title ending "Book 2" is no longer matched to "Book 3" of the same series.
+- A narrator Jellyfin already holds (stored as a narrator, not an actor) is kept, not dropped on refresh.
+- A number in a folder or title that no store knows (a print ISBN, say) no longer stops the title and author search.
+- The search without brackets also runs when the first results do not fit, not only when there are none.
+- The cover lookup and the series tag tidy-up use the running time too, as the metadata lookup does.
+- A book split into several files no longer counts as a whole series for collections.
+- A search that finds no match now logs a short reason (no book, wrong author, several editions) with no title.
+- A new install starts with the store of the server's metadata country (the United States when none matches). Saved settings are unchanged.
+- The README no longer says there is no release.
+- New setting, off by default: "A book number with no series tags is a track number from the file". Audio files often carry a track number that Jellyfin shows as the book number and that blocked the series. When ticked, the source's number replaces it once the source knows the book's series. It applies on "Replace all metadata"; an ordinary refresh keeps the number Jellyfin already has.
+
 ## 0.2.5.0 (2026-12-25)
 
 The fallback store now covers the title-and-author search too.

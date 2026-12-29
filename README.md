@@ -7,8 +7,8 @@
 A plugin for [Jellyfin](https://jellyfin.org) 12.4 that gives audiobooks the data Jellyfin does not have: series name and book
 number (including half-books such as 3.5), narrators, summary, year, genres, publisher, rating, the Audible ASIN and cover art.
 
-> **Early version.** It is tested on a throwaway server with made-up books. It has not been used on a large library, and there is
-> **no release to install yet**. Try it on a copy of your library first.
+> **Early version.** It is tested on a throwaway server with made-up books and has been used on one large library. Releases are
+> listed in the install list below. Try it on a copy of your library first.
 
 ## What it does
 
@@ -124,7 +124,7 @@ Series collections are updated after each library scan, or from Dashboard, **Sch
   "store metadata with item" option is on and the book is a folder.
 - With the Audible catalogue, books split into several files usually do not match by search, and very common titles with more than
   50 results never do. Only the Australian, US and UK catalogue addresses have been tried.
-- A book sold only in another store is "not available in this region". Dust Jacket then asks the second store in the settings (the United States by default), once per book and only for books the first store does not have. The Audible search for books without an ASIN uses the first store only.
+- A book sold only in another store is "not available in this region". Dust Jacket then asks the second store in the settings (the United States by default), once per book and only for books the first store does not have. The Audible search for books without an ASIN does the same when the first store finds no edition.
 - Statistics count each audiobook item Jellyfin has, so a book split into several files can count several times. Moving or renaming a
   book's file makes Jellyfin treat it as new, and its credit is lost. They have not been tried on a large library.
   When a new book is first scanned, a value that its file's own tags also hold may be counted as added by Dust Jacket.

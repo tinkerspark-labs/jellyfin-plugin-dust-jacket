@@ -144,6 +144,37 @@ public class OverwriteRulesTests
     }
 
     [Fact]
+    public void With_the_setting_on_a_bare_number_is_a_track_number_and_the_source_replaces_it()
+    {
+        var existing = Existing(index: 1, tags: new[] { "favourite" });
+
+        var result = OverwriteRules.Apply(Incoming(index: 4, position: 4m), existing, OverwritePolicy.FillEmptyOnly, bareNumberIsTrack: true);
+
+        Assert.Equal(4, result.IndexNumber);
+        Assert.Equal(new[] { "favourite", "Series: Test Saga", "Series Position: 4" }, result.Tags);
+    }
+
+    [Fact]
+    public void With_the_setting_on_a_number_stays_when_the_source_has_no_number_for_the_book()
+    {
+        var existing = Existing(index: 7, tags: new[] { "favourite" });
+
+        var result = OverwriteRules.Apply(Incoming(index: null, position: null), existing, OverwritePolicy.FillEmptyOnly, bareNumberIsTrack: true);
+
+        Assert.Equal(7, result.IndexNumber);
+    }
+
+    [Fact]
+    public void With_the_setting_on_a_number_the_user_changed_after_the_plugin_wrote_it_is_still_left_alone()
+    {
+        var existing = Existing(index: 7, tags: new[] { "Series: Test Saga", "Series Position: 3" });
+
+        var result = OverwriteRules.Apply(Incoming(index: 4, position: 4m), existing, OverwritePolicy.FillEmptyOnly, bareNumberIsTrack: true);
+
+        Assert.Equal(7, result.IndexNumber);
+    }
+
+    [Fact]
     public void A_number_the_user_changed_after_the_plugin_wrote_it_is_left_alone()
     {
         var existing = Existing(index: 7, tags: new[] { "Series: Test Saga", "Series Position: 3" });

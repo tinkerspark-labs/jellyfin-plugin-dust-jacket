@@ -35,6 +35,11 @@ public static class AudibleMatcher
 
     public static bool IsRoleEntry(string name) => RoleSuffix.IsMatch(name);
 
+    private static readonly Regex BookNumber = new(@"[,:]?\s+book\s+(\d+(\.\d+)?)\s*$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    /// <summary>The "Book N" a title ends with, or null.</summary>
+    private static string? NumberOf(string text) => BookNumber.Match(text.Trim()) is { Success: true } m ? m.Groups[1].Value : null;
+
     public static string? Match(MatchQuery query, AudibleSearchResult result)
     {
         var title = Key(query.Title);
@@ -45,8 +50,11 @@ public static class AudibleMatcher
         }
 
         var narrators = Keys(query.Narrators);
+        var wanted = NumberOf(query.Title);
         var fitting = result.Candidates
             .Where(c => Key(c.Title) == title || (c.Subtitle is not null && Key(c.Title + " " + c.Subtitle) == title))
+            // "Test Saga, Book 2" is not "Test Saga, Book 3": both reduce to the same key, so the numbers must agree when both have one.
+            .Where(c => wanted is null || NumberOf(c.Title) is not { } theirs || theirs == wanted)
             .Where(c => Keys(c.Authors.Where(name => !IsRoleEntry(name))).Overlaps(authors))
             .Where(c => narrators.Count == 0 || Keys(c.Narrators).Overlaps(narrators))
             .Where(c => query.RuntimeMinutes is not { } mine
@@ -56,6 +64,35 @@ public static class AudibleMatcher
             .ToList();
 
         return fitting.Count == 1 && AsinResolver.IsAsin(fitting[0]) ? fitting[0] : null;
+    }
+
+    /// <summary>Why <see cref="Match"/> found nothing, in a short phrase for the log (never a title or a name from the user's library).</summary>
+    public static string WhyNot(MatchQuery query, AudibleSearchResult result)
+    {
+        var title = Key(query.Title);
+        var authors = Keys(query.Authors);
+        if (title.Length == 0 || authors.Count == 0)
+        {
+            return "no title or no author to search with";
+        }
+
+        if (result.TotalResults > result.Candidates.Count)
+        {
+            return "too many results to be sure";
+        }
+
+        var sameTitle = result.Candidates.Where(c => Key(c.Title) == title || (c.Subtitle is not null && Key(c.Title + " " + c.Subtitle) == title)).ToList();
+        if (sameTitle.Count == 0)
+        {
+            return result.Candidates.Count == 0 ? "the store found no book" : "no result has this title";
+        }
+
+        if (!sameTitle.Any(c => Keys(c.Authors.Where(name => !IsRoleEntry(name))).Overlaps(authors)))
+        {
+            return "the author does not match";
+        }
+
+        return Match(query, result) is null ? "several editions fit or the running time or narrator differs" : "a match exists";
     }
 
     private static HashSet<string> Keys(IEnumerable<string> names)

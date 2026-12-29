@@ -29,10 +29,13 @@ public sealed record ExistingValues(
 /// </summary>
 public static class OverwriteRules
 {
-    public static MappedMetadata Apply(MappedMetadata incoming, ExistingValues existing, OverwritePolicy policy)
+    public static MappedMetadata Apply(MappedMetadata incoming, ExistingValues existing, OverwritePolicy policy, bool bareNumberIsTrack = false)
     {
         var replace = policy == OverwritePolicy.Replace;
-        var owned = PluginOwnsSeries(existing);
+        // A book number with no series tags at all is, by default, taken as the user's own. With the setting on it is taken as a track number
+        // from the file (audio files carry one), but only when the source knows the book's number.
+        var owned = PluginOwnsSeries(existing)
+            || (bareNumberIsTrack && incoming.IndexNumber is not null && !existing.Tags.Any(SeriesTags.IsPluginTag));
         var writeSeries = replace || owned;
 
         var series = incoming.SeriesName is null ? null : new SeriesRef(incoming.SeriesName, incoming.SeriesPosition, incoming.SeriesPositionEnd);

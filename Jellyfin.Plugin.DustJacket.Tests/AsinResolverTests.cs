@@ -104,4 +104,15 @@ public class AsinResolverTests
     {
         Assert.Null(AsinResolver.Resolve(null, Array.Empty<string?>(), "/media/Book [b0testgggg]/Book.m4b"));
     }
+
+    [Theory]
+    [InlineData("AU", "au")]
+    [InlineData("gb", "uk")]
+    [InlineData("US", "us")]
+    [InlineData("NZ", "us")]
+    [InlineData(null, "us")]
+    public void A_new_install_gets_the_store_of_the_metadata_country(string? country, string region)
+    {
+        Assert.Equal(region, AudibleRegions.ForCountry(country));
+    }
 }

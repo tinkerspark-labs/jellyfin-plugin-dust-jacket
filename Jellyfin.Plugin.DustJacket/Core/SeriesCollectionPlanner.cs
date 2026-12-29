@@ -32,7 +32,8 @@ public static class SeriesCollectionPlanner
             .Where(book => !string.IsNullOrWhiteSpace(book.SeriesName))
             .GroupBy(book => Key(book.SeriesName))
             .Select(group => (Key: group.Key, Name: DisplayName(group), Books: group.ToList()))
-            .Where(series => series.Books.Count >= minBooks)
+            // A book split into several files is several items with one number: it counts once.
+            .Where(series => series.Books.Select(book => book.Position?.ToString() ?? book.Id).Distinct().Count() >= minBooks)
             .OrderBy(series => series.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(
                 series => series.Key,

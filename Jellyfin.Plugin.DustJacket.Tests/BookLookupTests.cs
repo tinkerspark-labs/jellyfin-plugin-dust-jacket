@@ -182,6 +182,28 @@ public class BookLookupTests
     }
 
     [Fact]
+    public async Task A_search_whose_results_do_not_fit_is_repeated_once_without_bracketed_phrases()
+    {
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, AudibleSearch).Reply(HttpStatusCode.OK, AudibleSearch).Reply(HttpStatusCode.OK, AudnexusJson));
+        var query = SearchQuery() with { Name = "Searchable Tale (A Full Cast Production)" };
+
+        Assert.NotNull(await s.Lookup.FindAsync(query, CancellationToken.None));
+        Assert.Contains("title=Searchable%20Tale&", s.Handler.Requests[1].RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task A_number_in_the_name_that_no_store_knows_does_not_stop_the_title_search()
+    {
+        var s = MakeWithAudible(h => h.Reply(HttpStatusCode.NotFound, "{}").Reply(HttpStatusCode.NotFound, "{}").Reply(HttpStatusCode.OK, AudibleSearch).Reply(HttpStatusCode.OK, AudnexusJson));
+        var query = SearchQuery() with { Name = "Searchable Tale [0123456789]" };
+
+        var book = await s.Lookup.FindAsync(query, CancellationToken.None);
+
+        Assert.Equal("B0TESTSHRT", book!.Asin);
+        Assert.Contains("/books/B0TESTSHRT", s.Handler.Requests[3].RequestUri!.ToString());
+    }
+
+    [Fact]
     public async Task A_search_that_finds_nothing_for_a_title_without_brackets_is_not_repeated()
     {
         var s = MakeWithAudible(h => h.Reply(HttpStatusCode.OK, NoResults));

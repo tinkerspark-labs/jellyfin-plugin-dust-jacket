@@ -43,6 +43,23 @@ public class AudibleMatcherTests
     }
 
     [Fact]
+    public void A_different_book_number_is_not_a_match_but_the_same_number_is()
+    {
+        Assert.Null(Match(Query("Searchable Tale, Book 2"), Candidate(title: "Searchable Tale, Book 3")));
+        Assert.Equal("B0TESTAAAA", Match(Query("Searchable Tale, Book 2"), Candidate(title: "Searchable Tale, Book 2")));
+    }
+
+    [Fact]
+    public void WhyNot_names_the_reason_without_naming_the_book()
+    {
+        var none = new AudibleSearchResult(Array.Empty<AudibleCandidate>(), 0);
+        Assert.Equal("the store found no book", AudibleMatcher.WhyNot(Query(), none));
+        Assert.Equal("no title or no author to search with", AudibleMatcher.WhyNot(Query(authors: Array.Empty<string>()), none));
+        var other = new AudibleSearchResult(new[] { Candidate(authors: new[] { "Someone Else" }) }, 1);
+        Assert.Equal("the author does not match", AudibleMatcher.WhyNot(Query(), other));
+    }
+
+    [Fact]
     public void A_title_that_includes_the_subtitle_matches()
     {
         Assert.Equal("B0TESTAAAA", Match(Query("Searchable Tale: A Test Novel"), Candidate(subtitle: "A Test Novel")));

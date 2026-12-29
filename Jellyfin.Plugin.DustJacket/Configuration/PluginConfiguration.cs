@@ -39,6 +39,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Not shown in the settings page. Empty means the region's Audible host; set it only to point at a test service.</summary>
     public string AudibleBaseUrl { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Whether a book number with no series tags is taken as a track number from the audio file, and replaced by the source's number.
+    /// Off by default: a number typed by hand looks the same.
+    /// </summary>
+    public bool BookNumberIsTrackNumber { get; set; }
+
     /// <summary>Whether the plugin keeps one collection per audiobook series.</summary>
     public bool CreateSeriesCollections { get; set; } = true;
 }

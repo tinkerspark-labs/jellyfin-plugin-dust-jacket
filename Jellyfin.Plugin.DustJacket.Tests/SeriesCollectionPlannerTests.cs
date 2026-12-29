@@ -37,6 +37,14 @@ public class SeriesCollectionPlannerTests
     }
 
     [Fact]
+    public void One_book_split_into_several_files_gets_no_collection()
+    {
+        var files = Enumerable.Range(1, 12).Select(n => Book("f" + n, "Part " + n, "Test Saga", 1m)).ToArray();
+
+        Assert.Empty(SeriesCollectionPlanner.Plan(files, NoCollections).Creates);
+    }
+
+    [Fact]
     public void A_collection_that_already_matches_needs_no_change()
     {
         var books = new[] { Book("b1", "One", "Test Saga", 1m), Book("b2", "Two", "Test Saga", 2m) };

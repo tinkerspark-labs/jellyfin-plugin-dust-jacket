@@ -127,6 +127,14 @@
                 </div>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label">
+                        <input id="BookNumberIsTrackNumber" name="BookNumberIsTrackNumber" type="checkbox" is="emby-checkbox" />
+                        <span>A book number with no series tags is a track number from the file (off by default)</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Audio files often carry a track number, which Jellyfin shows as the book number and which blocks the series.
+                        When ticked, such a number is replaced by the source's, once the source knows the book's series. Leave it off if you typed book numbers yourself.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
                         <input id="UseSourceTitle" name="UseSourceTitle" type="checkbox" is="emby-checkbox" />
                         <span>Use the book's title from the source (off by default)</span>
                     </label>
@@ -310,6 +318,7 @@
                     page.querySelector('#UseSidecarFiles').checked = config.UseSidecarFiles !== false;
                     page.querySelector('#UseAudible').checked = config.UseAudible !== false;
                     page.querySelector('#UseSourceTitle').checked = config.UseSourceTitle === true;
+                    page.querySelector('#BookNumberIsTrackNumber').checked = config.BookNumberIsTrackNumber === true;
                     Dashboard.hideLoadingMsg();
                 });
             });
@@ -328,6 +337,7 @@
                     config.UseSidecarFiles = page.querySelector('#UseSidecarFiles').checked;
                     config.UseAudible = page.querySelector('#UseAudible').checked;
                     config.UseSourceTitle = page.querySelector('#UseSourceTitle').checked;
+                    config.BookNumberIsTrackNumber = page.querySelector('#BookNumberIsTrackNumber').checked;
                     ApiClient.updatePluginConfiguration(pluginId, config).then(Dashboard.processPluginConfigurationUpdateResult);
                 });
             });

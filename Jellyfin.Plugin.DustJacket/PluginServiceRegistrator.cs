@@ -31,7 +31,8 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
             services.GetRequiredService<AudnexusClient>(),
             SidecarFile.Read,
             (asin, code) => services.GetRequiredService<ILogger<BookLookup>>().LogInformation("Audnexus gave no book for ASIN {Asin}: {Code}", asin, code),
-            services.GetRequiredService<AudibleClient>()));
+            services.GetRequiredService<AudibleClient>(),
+            (_, why) => services.GetRequiredService<ILogger<BookLookup>>().LogInformation("Audible search found no match for a book: {Reason}", why)));
         serviceCollection.AddSingleton<SeriesCollectionService>();
 
         // The statistics record. It is kept outside the plugin's own folder, which changes with every version.

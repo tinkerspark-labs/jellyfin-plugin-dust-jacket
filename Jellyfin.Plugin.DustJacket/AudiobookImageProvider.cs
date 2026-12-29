@@ -40,7 +40,10 @@ public class AudiobookImageProvider : IRemoteImageProvider, IHasOrder
 
         // The metadata provider has already stored the ASIN, so no search is needed here; Audible is only a fallback.
         var query = Plugin.Query(
-            item.GetProviderId(LibrarySnapshotReader.AudibleProviderId), item.Name, (item as AudioBook)?.Album, item.Path);
+            item.GetProviderId(LibrarySnapshotReader.AudibleProviderId), item.Name, (item as AudioBook)?.Album, item.Path) with
+        {
+            RuntimeMinutes = item.RunTimeTicks is { } ticks ? (int)Math.Round(TimeSpan.FromTicks(ticks).TotalMinutes) : null,
+        };
         var book = await _lookup.FindAsync(query, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(book?.ImageUrl))
         {

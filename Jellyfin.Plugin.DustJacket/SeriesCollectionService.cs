@@ -126,7 +126,10 @@ public class SeriesCollectionService
             return false;
         }
 
-        var query = Plugin.Query(book.GetProviderId(LibrarySnapshotReader.AudibleProviderId), book.Name, book.Album, book.Path);
+        var query = Plugin.Query(book.GetProviderId(LibrarySnapshotReader.AudibleProviderId), book.Name, book.Album, book.Path) with
+        {
+            RuntimeMinutes = book.RunTimeTicks is { } ticks ? (int)Math.Round(TimeSpan.FromTicks(ticks).TotalMinutes) : null,
+        };
         var found = await _lookup.FindAsync(query, cancellationToken).ConfigureAwait(false);
         if (found is null)
         {
