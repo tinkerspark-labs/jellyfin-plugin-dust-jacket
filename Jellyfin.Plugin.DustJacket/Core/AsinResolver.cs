@@ -19,6 +19,9 @@ public static class AsinResolver
     /// <summary>True only for a bare, valid ASIN (no spaces, upper case).</summary>
     public static bool IsAsin(string? text) => text is not null && Exact.IsMatch(text);
 
+    /// <summary>The ASIN in the last part of a path (the file's own name), never one in a folder above it.</summary>
+    public static string? FromFileName(string? path) => Find(string.IsNullOrEmpty(path) ? null : Path.GetFileName(path));
+
     public static string? Resolve(string? providerId, IEnumerable<string?> tagValues, string? path)
     {
         if (providerId is not null && Exact.IsMatch(providerId.Trim()))

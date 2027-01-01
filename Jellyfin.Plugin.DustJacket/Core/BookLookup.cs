@@ -46,6 +46,13 @@ public sealed class BookLookup
         var onBook = AsinResolver.IsAsin(query.ProviderId?.Trim());
         var given = onBook ? query.ProviderId : sidecar?.Asin;
         var explicitAsin = AsinResolver.Resolve(given, Array.Empty<string?>(), null);
+        // An id stored on the book can be stale (several files of one folder once got the same id); the ASIN in the file's own name is
+        // the more specific evidence and wins over it.
+        if (onBook && AsinResolver.FromFileName(query.Path) is { } fromName)
+        {
+            explicitAsin = fromName;
+        }
+
         var asin = explicitAsin ?? AsinResolver.Resolve(null, new[] { query.Name, query.Album }, query.Path);
         var searched = false;
         if (asin is null && audible is not null)

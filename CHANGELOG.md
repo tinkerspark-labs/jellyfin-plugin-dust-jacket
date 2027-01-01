@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.7.0 (2027-01-01)
+
+Fixes found by checking a real library's gaps against Audible.
+
+- The ASIN in a file's own name now wins over an id stored on the book, so several files of one folder no longer all look up one wrong book. A folder name alone never replaces a stored id. An id you typed by hand is overridden if the file's name carries a different ASIN.
+- When the series Audible names has no position but exactly one other series numbers the book, that one is used (a book listed in an "Original Stories" line and a numbered series).
+- The statistics page no longer counts a book in a series without a number as incomplete, because many series have no numbers at any source. Those books are still listed.
+
 ## 0.2.6.0 (2026-12-29)
 
 Matching fixes for libraries without metadata.json files.

@@ -52,8 +52,9 @@ public static class StatisticsCalculator
             details);
     }
 
-    private static bool IsComplete(LibraryBook book)
-        => Needed.All(book.Values.Prints.ContainsKey) && (!book.InSeries || book.HasSeriesNumber);
+    // A missing book number does not make a book incomplete: many series (Star Wars, collections) have no position in any source.
+    // The books without one are still listed per detail.
+    private static bool IsComplete(LibraryBook book) => Needed.All(book.Values.Prints.ContainsKey);
 
     private static IEnumerable<(Guid Book, BookDetail Detail, Credit Credit)> Counted(
         LibraryBook book, IReadOnlyDictionary<Guid, IReadOnlyDictionary<BookDetail, IReadOnlyList<Credit>>> credits)

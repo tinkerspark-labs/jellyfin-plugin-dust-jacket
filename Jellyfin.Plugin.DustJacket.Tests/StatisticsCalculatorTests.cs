@@ -67,13 +67,13 @@ public class StatisticsCalculatorTests
     }
 
     [Fact]
-    public void A_book_in_a_series_needs_its_number()
+    public void A_book_in_a_series_without_a_number_is_listed_but_still_complete()
     {
         var books = new[] { Book("Numbered", inSeries: true, numbered: true), Book("Not numbered", inSeries: true), Book("Alone") };
 
         var report = StatisticsCalculator.Calculate(books, NoCredits);
 
-        Assert.Equal((2, 1, 1), (report.Complete, report.Incomplete, report.NotInSeries));
+        Assert.Equal((3, 0, 1), (report.Complete, report.Incomplete, report.NotInSeries));
         var series = report.Details.Single(d => d.Detail == BookDetail.Series);
         Assert.Equal((2, 1), (series.Have, series.Missing));
         Assert.Equal("Not numbered", Assert.Single(series.MissingBooks).Name);

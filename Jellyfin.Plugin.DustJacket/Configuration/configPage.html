@@ -252,7 +252,7 @@
                 fill.style.width = share + '%';
                 meter.appendChild(fill);
                 box.appendChild(meter);
-                box.appendChild(element('p', share + '% complete. Complete means a narrator, summary, cover and Audible id, plus the book number if the book is in a series.', 'dj-note'));
+                box.appendChild(element('p', share + '% complete. Complete means a narrator, summary, cover and Audible id. Books in a series without a number are listed below but do not count as missing: many series have no numbers at any source.', 'dj-note'));
 
                 box.appendChild(element('h4', "Where Dust Jacket's values came from"));
                 box.appendChild(table(['Source', 'Books', 'Details'], report.Sources.map(function (row) {

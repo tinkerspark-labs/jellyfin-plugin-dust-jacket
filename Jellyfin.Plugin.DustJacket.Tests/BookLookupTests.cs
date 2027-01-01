@@ -46,6 +46,28 @@ public class BookLookupTests
     }
 
     [Fact]
+    public async Task The_asin_in_the_files_own_name_wins_over_a_stale_id_on_the_book()
+    {
+        var path = Path.Combine("media", "Folder [B0TESTFOLD]", "Story [B0TESTAAAA].m4b");
+        var s = Make(h => h.Reply(HttpStatusCode.OK, AudnexusJson));
+
+        await s.Lookup.FindAsync(Query(providerId: "B0TESTSTAL", path: path), CancellationToken.None);
+
+        Assert.Contains("/books/B0TESTAAAA", Assert.Single(s.Handler.Requests).RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task An_asin_only_in_a_folder_name_does_not_replace_the_id_on_the_book()
+    {
+        var path = Path.Combine("media", "Folder [B0TESTFOLD]", "Story.m4b");
+        var s = Make(h => h.Reply(HttpStatusCode.OK, AudnexusJson));
+
+        await s.Lookup.FindAsync(Query(providerId: "B0TESTSTAL", path: path), CancellationToken.None);
+
+        Assert.Contains("/books/B0TESTSTAL", Assert.Single(s.Handler.Requests).RequestUri!.ToString());
+    }
+
+    [Fact]
     public async Task The_file_next_to_the_book_is_read()
     {
         var s = Make(h => h.Reply(HttpStatusCode.OK, AudnexusJson), SidecarJson);

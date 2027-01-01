@@ -52,6 +52,28 @@ public class AudibleParserTests
         Assert.Null(AudibleParser.ParseProduct(json)!.SeriesPrimary);
     }
 
+    [Fact]
+    public void A_named_series_with_no_position_gives_way_to_the_one_other_series_that_numbers_the_book()
+    {
+        const string json = """{"product":{"asin":"B0TESTAUDB","title":"T","publication_name":"Grouping","series":[{"title":"Grouping","sequence":""},{"title":"Real Saga","sequence":"1"},{"title":"Other","sequence":""}]}}""";
+
+        var book = AudibleParser.ParseProduct(json)!;
+
+        Assert.Equal("Real Saga", book.SeriesPrimary!.Name);
+        Assert.Equal(1m, book.SeriesPrimary.Position);
+    }
+
+    [Fact]
+    public void A_named_series_with_no_position_stays_when_no_other_series_numbers_the_book()
+    {
+        const string json = """{"product":{"asin":"B0TESTAUDB","title":"T","publication_name":"Grouping","series":[{"title":"Grouping","sequence":""},{"title":"Other","sequence":""}]}}""";
+
+        var book = AudibleParser.ParseProduct(json)!;
+
+        Assert.Equal("Grouping", book.SeriesPrimary!.Name);
+        Assert.Null(book.SeriesPrimary.Position);
+    }
+
     [Theory]
     [InlineData("""{"product":{"asin":"B0TESTAUDB","asset_details":[],"is_vvab":false}}""")]
     [InlineData("""{"product":{}}""")]

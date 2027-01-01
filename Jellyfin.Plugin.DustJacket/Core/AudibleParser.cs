@@ -152,6 +152,12 @@ public static class AudibleParser
         var primary = all.FirstOrDefault(series => string.Equals(series.Name, publication, StringComparison.OrdinalIgnoreCase))
             ?? (all.Count == 1 ? all[0] : null);
 
+        // The named series can be a grouping with no position (an "Original Stories" line) while exactly one other series numbers the book.
+        if (primary is { Position: null } && all.Where(series => series.Position is not null).ToList() is [var numbered])
+        {
+            primary = numbered;
+        }
+
         return (primary, primary is null ? null : all.FirstOrDefault(series => series != primary));
     }
 }
